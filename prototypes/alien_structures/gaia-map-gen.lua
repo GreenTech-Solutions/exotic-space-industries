@@ -17,6 +17,7 @@ local GAIA_RESOURCES = {
     "ei-cryoflux-patch",
     "ei-ammonia-patch",
     "ei-coal-gas-patch",
+    "ei-core-patch",
 }
 
 -- minable boulders scattered on Gaia (prototypes/alien_structures/gaia-boulders.lua, 3.2.0)

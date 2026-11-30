@@ -92,7 +92,6 @@ local age_recipe_unlocks = {
     {"ei-electricity-age", "ei-sulfur-acidic-water"},
     {"ei-electricity-age", "ei-uranium-235-fuel"},
     {"ei-computer-age", "ei-uranium-hexafluorite"},
-    {"ei-computer-age", "ei-uranium-ore"},
     {"ei-computer-age", "ei-uranium-solution"},
     {"ei-computer-age", "ei-uranium-test-fuel"},
 }

@@ -259,22 +259,6 @@ data:extend({
         },
     },
     {
-        name = "ei-uranium-ore",
-        type = "recipe",
-        categories = {"ei-crushing"},
-        energy_required = 2,
-        ingredients = {
-            {type = "item", name = "ei-uranium-chunk", amount = 1},
-        },
-        results = {
-            {type = "item", name = "uranium-ore", amount_min = 1, amount_max = 10},
-        },
-        always_show_made_in = true,
-        enabled = false,
-        main_product = "uranium-ore",
-    },
-
-    {
         name = "ei-crushed-uranium",
         type = "recipe",
         categories = {"ei-crushing"},

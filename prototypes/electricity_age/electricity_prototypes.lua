@@ -207,15 +207,6 @@ data:extend({
         order = "a-d",
     },
     {
-        name = "ei-sulfur-chunk",
-        type = "item",
-        icon = ei_graphics_item_path.."sulfur-chunk.png",
-        icon_size = 64,
-        stack_size = 100,
-        subgroup = "ei-refining-raw",
-        order = "a-f",
-    },
-    {
         name = "ei-lead-chunk",
         type = "item",
         icon = ei_graphics_item_path.."lead-chunk.png",
@@ -232,42 +223,6 @@ data:extend({
         stack_size = 100,
         subgroup = "ei-refining-raw",
         order = "a-e",
-    },
-    {
-        name = "ei-coal-chunk",
-        type = "item",
-        icon = ei_graphics_item_path.."coal-chunk.png",
-        icon_size = 64,
-        stack_size = 100,
-        subgroup = "ei-refining-raw",
-        order = "a-c",
-    },
-    {
-        name = "ei-iron-chunk",
-        type = "item",
-        icon = ei_graphics_item_path.."iron-chunk.png",
-        icon_size = 64,
-        stack_size = 100,
-        subgroup = "ei-refining-raw",
-        order = "a-a",
-    },
-    {
-        name = "ei-copper-chunk",
-        type = "item",
-        icon = ei_graphics_item_path.."copper-chunk.png",
-        icon_size = 64,
-        stack_size = 100,
-        subgroup = "ei-refining-raw",
-        order = "a-b",
-    },
-    {
-        name = "ei-uranium-chunk",
-        type = "item",
-        icon = ei_graphics_item_path.."uranium-chunk.png",
-        icon_size = 64,
-        stack_size = 100,
-        subgroup = "ei-refining-raw",
-        order = "a-f",
     },
     {
         name = "ei-diesel-fuel-unit",
@@ -757,57 +712,12 @@ data:extend({
         main_product = "ei-neodym-ingot",
     },
     {
-        name = "ei-iron-ingot-chunk-smelting",
-        type = "recipe",
-        categories = {"smelting"},
-        energy_required = 3.2,
-        ingredients = {
-            {type = "item", name = "ei-iron-chunk", amount = 3},
-        },
-        results = {
-            {type = "item", name = "iron-plate", amount = 2},
-        },
-        always_show_made_in = true,
-        enabled = false,
-        main_product = "iron-plate",
-    },
-    {
-        name = "ei-copper-ingot-chunk-smelting",
-        type = "recipe",
-        categories = {"smelting"},
-        energy_required = 3.2,
-        ingredients = {
-            {type = "item", name = "ei-copper-chunk", amount = 3},
-        },
-        results = {
-            {type = "item", name = "copper-plate", amount = 2},
-        },
-        always_show_made_in = true,
-        enabled = false,
-        main_product = "copper-plate",
-    },
-    {
-        name = "ei-coal-chunk-crushing",
-        type = "recipe",
-        categories = {"ei-crushing"},
-        energy_required = 2,
-        ingredients = {
-            {type = "item", name = "ei-coal-chunk", amount = 1},
-        },
-        results = {
-            {type = "item", name = "coal", amount = 4},
-        },
-        always_show_made_in = true,
-        enabled = false,
-        main_product = "coal",
-    },
-    {
         name = "ei-sulfur-chunk-crushing",
         type = "recipe",
         categories = {"ei-crushing"},
         energy_required = 1,
         ingredients = {
-            {type = "item", name = "ei-sulfur-chunk", amount = 1},
+            {type = "item", name = "sulfur", amount = 1},
         },
         results = {
             {type = "item", name = "ei-crushed-sulfur", amount = 2},
@@ -1104,18 +1014,6 @@ data:extend({
             {
                 type = "unlock-recipe",
                 recipe = "ei-lead-ingot"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "ei-iron-ingot-chunk-smelting"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "ei-copper-ingot-chunk-smelting"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "ei-coal-chunk-crushing"
             },
             {
                 type = "unlock-recipe",
