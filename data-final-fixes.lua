@@ -174,5 +174,7 @@ require("scripts/data-final-updates/productivity_loops")
 -- technologies must not require science packs they unlock themselves
 require("scripts/data-final-updates/tech_pack_cycles")
 
+require("scripts/data-final-updates/surface_conditions")
+
 -- alien tree technologies: script-only, visible, dependent on the resonance synthesizer (3.2.0)
 require("scripts/data-final-updates/alien_tree_techs")

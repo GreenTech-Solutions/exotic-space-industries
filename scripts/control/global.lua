@@ -52,6 +52,7 @@ function ei_global.init()
     -- 3.2.0 one-time migrations have nothing to grandfather in a new game
     storage.ei.gate_calibration_migrated = true
     storage.ei.alien_console_migrated = true
+    storage.ei.razi_ages = true
 end
 
 ---Fills in every missing storage field. Safe to call any number of times.

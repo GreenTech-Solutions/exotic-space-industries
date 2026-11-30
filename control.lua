@@ -254,7 +254,12 @@ script.on_init(function()
         remote.call("freeplay", "set_disable_crashsite", true)
     end
 
-    ei_global.init()
+    if old and storage.ei then
+        -- Saves from the original mod keep their state; on_configuration_changed migrates it.
+        ei_global.check_init()
+    else
+        ei_global.init()
+    end
     refresh_runtime_data()
 
     if game.planets["Gaia"] and not game.get_surface("Gaia") then
@@ -266,6 +271,21 @@ script.on_configuration_changed(function(event)
     local old = migrated_storage.take({"exotic-space-industries"})
     if old then
         migrated_storage.adopt(old)
+    end
+
+    if storage.ei and not storage.ei.razi_ages then
+        storage.ei.razi_ages = true
+        if storage.ei.tech_scale_whitelist then
+            log("exotic-space-industries-razi: research price multiplier "
+                .. game.difficulty_settings.technology_price_multiplier .. " reset to 1")
+            game.difficulty_settings.technology_price_multiplier = 1
+            game.print({"exotic-industries.razi-price-reset"})
+        end
+        storage.ei.tech_scaling = nil
+        storage.ei.tech_scale_whitelist = nil
+        for _, force in pairs(game.forces) do
+            force.reset_technology_effects()
+        end
     end
 
     refresh_runtime_data()
