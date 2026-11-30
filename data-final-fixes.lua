@@ -303,7 +303,7 @@ require("scripts/data-final-updates/data_network")
 -- Gaia terrain can not be broken by mods changing Fulgora / all planets
 require("prototypes/alien_structures/gaia-map-gen").enforce_gaia_map_gen()
 
--- exoplanetary technologies do not need the early age packs (setting "debloat")
+
 require("scripts/data-final-updates/tech_debloat")
 
 -- remelting loops (plate -> molten -> plate) must not gain productivity

@@ -20,12 +20,6 @@ data.raw['item']["ei-gold-ingot"].subgroup = "ei-refining-ingot"
 data.raw['item']["ei-lead-ingot"].subgroup = "ei-refining-ingot"
 data.raw['item']["ei-neodym-ingot"].subgroup = "ei-refining-ingot"
 
-ei_lib.disable("automation-science-pack")
-ei_lib.disable("logistic-science-pack")
-ei_lib.disable("chemical-science-pack")
-ei_lib.disable("military-science-pack")
-ei_lib.disable("production-science-pack")
-ei_lib.disable("utility-science-pack")
 
 local science_pack_prototypes = require("lib/science_packs").get_prototypes()
 

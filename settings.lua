@@ -5,44 +5,6 @@ local localMinimumFullUpdateTicks =  9 --default is 60
 local localMaximumFullUpdateTicks =  6003 --divides evenly
 data:extend({
   {
-      name = "ei-tech-scaling-maxCost",
-      type = "string-setting",
-      setting_type = "startup",
-      default_value = "Default",
-      allowed_values = {"Default", "Very Cheap", "Cheap", "Expensive", "Very Expensive"},
-      order  = "a1",
-  },
-
-  {
-      name = "ei-tech-scaling-startPrice",
-      type = "int-setting",
-      setting_type = "startup",
-      default_value = 10,
-      minimum_value = 1,
-      maximum_value = 10000,
-      order  = "a2",
-  },
-
-  {
-      name = "ei-tech-scaling-additionalMultiplier",
-      type = "int-setting",
-      setting_type = "startup",
-      default_value = 1,
-      minimum_value = 1,
-      maximum_value = 100,
-      order  = "a2-1",
-  },
-
-  {
-      name = "ei-tech-scaling-curveForm",
-      type = "string-setting",
-      setting_type = "startup",
-      default_value = "linear",
-      allowed_values = {"linear", "quadratic", "exponential"},
-      order  = "a3",
-  },
-
-  {
       name = "ei-pipe-to-ground-length",
       type = "int-setting",
       setting_type = "startup",
@@ -224,37 +186,6 @@ data:extend({
       default_value = false,
       order  = "c1c",
       hidden = true
-  },
-
-  {
-      name = "ei-tech-tree-flatten",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = false,
-      order  = "c1d",
-  },
-  {
-      name = "ei-no-triggers",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = false,
-      order  = "c1e",
-  },
-
-  {
-      name = "ei-debloat",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = true,
-      order  = "c1f",
-  },
-
-  {
-      name = "ei-no-tech-scaling",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = false,
-      order  = "c1f",
   },
 
 })

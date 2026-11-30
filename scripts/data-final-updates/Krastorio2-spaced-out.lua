@@ -315,7 +315,6 @@ data:extend({
 -- machinery and other
 -------------------------------------------------------------------------------
 ei_lib.recipe_add("ei-quantum-computer", "kr-quantum-computer", 1)
-ei_lib.add_unlock_recipe("ei-electricity-power", "kr-wind-turbine")
 
 data.raw["solar-panel"]["kr-advanced-solar-panel"].production = "1280kW"
 
@@ -659,15 +658,11 @@ data:extend({
 
 ei_lib.add_unlock_recipe("electronics", "ei-blank-tech-card")
 ei_lib.add_unlock_recipe("ei-electronic-parts", "ei-blank-tech-card-electronic-parts")
-ei_lib.add_unlock_recipe("ei-steam-age", "logistic-science-pack")
-ei_lib.add_unlock_recipe("ei-electricity-age", "chemical-science-pack")
 ei_lib.add_unlock_recipe("kr-research-server", "utility-science-pack")
 ei_lib.add_unlock_recipe("kr-quantum-computer", "production-science-pack")
-ei_lib.add_unlock_recipe("ei-moon-exploration", "space-science-pack")
 ei_lib.add_unlock_recipe("kr-imersium-processing", "ei-imersite-quantum-age-tech")
 ei_lib.add_unlock_recipe("kr-energy-control-unit", "ei-matter-quantum-age-tech")
 ei_lib.add_unlock_recipe("kr-energy-control-unit", "kr-matter-tech-card")
-ei_lib.add_unlock_recipe("ei-exotic-age", "kr-advanced-tech-card")
 
 ei_lib.add_prerequisite("ei-moon-exploration", "ei-quantum-computer")
 ei_lib.add_prerequisite("kr-intergalactic-transceiver", "ei-exotic-age")
@@ -816,31 +811,6 @@ data.raw["pump"]["pump"].energy_source = {
 
 if data.raw["assembling-machine"]["kr-electric-offshore-pump"] then 
   data.raw["assembling-machine"]["kr-electric-offshore-pump"].energy_source = {type = 'void'}
-end
-
--- tech cost fixup
--------------------------------------------------------------------------------
-
--- loop over all techs and set their cost to 10 if they dont ignore tech multiplier
-for tech_name, tech in pairs(data.raw.technology) do
-
-    if ei_lib.config("no-tech-scaling") then goto continue end
-
-    if tech.ignore_tech_cost_multiplier == true then
-        goto continue
-    end
-
-    if not tech.unit then
-        goto continue
-    end
-
-    if not tech.unit.count then
-        goto continue
-    end
-
-    tech.unit.count = ei_lib.config("tech-scaling-startPrice")
-
-    ::continue::
 end
 
 -- fix ammos

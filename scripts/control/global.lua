@@ -59,10 +59,6 @@ function ei_global.check_init()
     storage.ei = storage.ei or {}
     local ei = storage.ei
 
-    ei.tech_scaling = ei.tech_scaling or {}
-    ei.tech_scaling.maxCost = ei.tech_scaling.maxCost or 0
-    ei.tech_scaling.startPrice = ei.tech_scaling.startPrice or 0
-    ei.tech_scaling.techCount = ei.tech_scaling.techCount or 0
 
     ei.overload_icons = ei.overload_icons or {}
     ei.overload_disabled_states = ei.overload_disabled_states or {}

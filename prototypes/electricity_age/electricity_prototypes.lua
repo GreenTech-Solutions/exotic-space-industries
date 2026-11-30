@@ -961,22 +961,6 @@ data:extend({
         effects = {
             {
                 type = "unlock-recipe",
-                recipe = "steam-engine"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "inserter"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "long-handed-inserter"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "small-electric-pole"
-            },
-            {
-                type = "unlock-recipe",
                 recipe = modprefix.."electric-quarry"
             },
         },
@@ -1209,9 +1193,6 @@ table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-steam-
 -- table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "logistics")
 table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-steam-assembler")
 table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-tank")
-table.insert(data.raw.technology["lubricant"].prerequisites, "automation-2")
-table.insert(data.raw.technology["power-armor"].prerequisites, "ei-grower")
-table.insert(data.raw.technology["solar-energy"].prerequisites, "ei-waver-factory")
 table.insert(data.raw.technology["ei-computer-age"].prerequisites, "ei-electronic-parts")
 
 table.insert(data.raw.technology["ei-electricity-age"].effects,  {
@@ -1219,80 +1200,15 @@ table.insert(data.raw.technology["ei-electricity-age"].effects,  {
     recipe = "ei-electricity-age-tech"
 })
 
-table.insert(data.raw.technology["ei-electricity-age"].effects,  {
-    type = "unlock-recipe",
-    recipe = "lab"
-})
-
-table.insert(data.raw.technology["plastics"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-insulated-wire"
-})
-
-table.insert(data.raw.technology["sulfur-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-desulfurize-kerosene"
-})
-
-table.insert(data.raw.technology["sulfur-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-sulfur-acidic-water"
-})
-
-table.insert(data.raw.technology["sulfur-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-acidic-water-sulfur"
-})
-
-table.insert(data.raw.technology["coal-liquefaction"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-kerosene-heavy-oil"
-})
-
-table.insert(data.raw.technology["lubricant"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-electric-engine-lube"
-})
-
-table.insert(data.raw["technology"]["battery"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-crushed-copper"
-})
-
-table.insert(data.raw["technology"]["advanced-oil-processing"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-kerosene-cracking"
-})
-
-table.insert(data.raw["technology"]["coal-liquefaction"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-coal-gas-reforming"
-})
-
-table.insert(data.raw["technology"]["coal-liquefaction"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-benzol-petroleum"
-})
-
 table.insert(data.raw["technology"]["ei-computer-age"].effects, {
     type = "unlock-recipe",
     recipe = "ei-computer-age-tech"
-})
-
-table.insert(data.raw["technology"]["ei-electricity-power"].effects, {
-    type = "unlock-recipe",
-    recipe = "electric-mining-drill"
 })
 
 -- table.insert(data.raw["technology"]["ei-electricity-power"].effects, {
 --     type = "unlock-recipe",
 --     recipe = "ei-electric-stone-quarry"
 -- })
-
-table.insert(data.raw["technology"]["railway"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-diesel-fuel-unit"
-})
 
 --OTHER
 ------------------------------------------------------------------------------------------------------

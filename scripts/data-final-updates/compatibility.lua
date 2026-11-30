@@ -9,5 +9,4 @@ if mods["aai-industry"] then
   data.raw["assembling-machine"]["burner-assembling-machine"].next_upgrade = nil
 end
 
-require("compatibility_lignumis")
 require("Krastorio2-spaced-out")

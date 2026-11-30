@@ -59,6 +59,9 @@ end
 
 ---Removes `pack` from the research cost of a technology.
 local function remove_pack(technology, pack)
+    if string.sub(technology.name, 1, 3) ~= "ei-" then
+        return
+    end
     if not (technology.unit and technology.unit.ingredients) then
         return
     end

@@ -17,10 +17,6 @@ ei_lib = require("lib/lib")
 
 -- remove vanilla resources from autoplace-controls
 require("scripts/data-updates/vanilla_resources")
--- set science costs to startPrice and set prerequisite to "ei-temp" tech for vanilla techs
-require("scripts/data-updates/tech_flattening")
--- set prerequisites of vanilla techs for IE
-require("scripts/data-updates/tech_structure")
 -- apply vanilla patches
 require("scripts/data-updates/vanilla_patches")
 
@@ -40,7 +36,6 @@ end
 require("scripts/data-updates/nanobot_patches")
 require("scripts/data-updates/fmf_patches")
 require("scripts/data-updates/sp_patches")
-require("scripts/data-updates/flow_control_patches")
 require("scripts/data-updates/teleporters_patches")
 require("scripts/data-updates/solar_patches")
 require("scripts/data-updates/text_plates_patches")

@@ -46,23 +46,11 @@ data:extend({
             },
             {
                 type = "unlock-recipe",
-                recipe = "oil-refinery"
-            },
-            {
-                type = "unlock-recipe",
                 recipe = "ei-heat-chemical-plant"
             },
             {
                 type = "unlock-recipe",
                 recipe = "ei-solid-fuel-residual-oil"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "solid-fuel-from-petroleum-gas"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "basic-oil-processing"
             },
         },
         unit = {

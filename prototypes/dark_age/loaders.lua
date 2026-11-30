@@ -238,21 +238,6 @@ ei_loaders_lib.addEnergyDraw(data.raw["loader-1x1"]["ei-fast-loader"],"2000","12
 ei_loaders_lib.addEnergyDraw(data.raw["loader-1x1"]["ei-express-loader"],"3000","180000")
 ei_loaders_lib.addEnergyDraw(data.raw["loader-1x1"]["ei-neo-loader"],"4000","240000")
 
-table.insert(data.raw["technology"]["logistics"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-loader"
-})
-
-table.insert(data.raw["technology"]["logistics-2"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-fast-loader"
-})
-
-table.insert(data.raw["technology"]["logistics-3"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-express-loader"
-})
-
 table.insert(data.raw["technology"]["ei-neo-logistics"].effects, {
     type = "unlock-recipe",
     recipe = "ei-neo-loader"

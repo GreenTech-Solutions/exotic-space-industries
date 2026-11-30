@@ -164,66 +164,14 @@ ei_lib.enable_from_start("iron-gear-wheel")
 ei_lib.enable_from_start("kr-blank-tech-card")
 
 --ei_lib.add_unlock_recipe("inhibitor-lamp","inhibitor-lamp") --?
-ei_lib.add_unlock_recipe("uranium-mining","centrifuge")
-ei_lib.add_unlock_recipe("uranium-mining","uranium-processing")
-ei_lib.add_unlock_recipe("ei-crusher","recycler")
-
-ei_lib.add_unlock_recipe("steel-processing","ei-1x1-container-filter")
-ei_lib.add_unlock_recipe("steel-processing","ei-2x2-container-filter")
-ei_lib.add_unlock_recipe("steel-processing","ei-6x6-container-filter")
-
-ei_lib.add_unlock_recipe("steel-processing","ei-1x1-container")
-ei_lib.add_unlock_recipe("steel-processing","ei-2x2-container")
-ei_lib.add_unlock_recipe("steel-processing","ei-6x6-container")
-
-ei_lib.add_unlock_recipe("logistic-robotics","ei-1x1-container-red")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-2x2-container-red")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-6x6-container-red")
-
-ei_lib.add_unlock_recipe("logistic-robotics","ei-1x1-container-yellow")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-2x2-container-yellow")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-6x6-container-yellow")
-
-ei_lib.add_unlock_recipe("logistic-robotics","ei-1x1-container-blue")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-2x2-container-blue")
-ei_lib.add_unlock_recipe("logistic-robotics","ei-6x6-container-blue")
-
-ei_lib.add_unlock_recipe("logistic-system","ei-1x1-container-green")
-ei_lib.add_unlock_recipe("logistic-system","ei-2x2-container-green")
-ei_lib.add_unlock_recipe("logistic-system","ei-6x6-container-green")
-
-ei_lib.add_unlock_recipe("logistic-system","ei-1x1-container-pink")
-ei_lib.add_unlock_recipe("logistic-system","ei-2x2-container-pink")
-ei_lib.add_unlock_recipe("logistic-system","ei-6x6-container-pink")
-
-if mods and mods["aai-signal-transmission"] then
-    ei_lib.add_unlock_recipe("aai-signal-transmission","aai-signal-sender")
-    ei_lib.remove_unlock_recipe("space-platform","aai-signal-sender")
-end
-ei_lib.add_unlock_recipe("electronics","stone-tablet")
-ei_lib.add_unlock_recipe("electronics","stone-tablet")
-ei_lib.add_unlock_recipe("ei-steam-power","boiler")
-ei_lib.add_unlock_recipe("ei-electricity-power","steam-engine")
-ei_lib.add_unlock_recipe("ei-glass","glass")
-ei_lib.add_unlock_recipe("steel-processing","steel-gear-wheel")
-
 ei_lib.recipe_swap("splitter", "electronic-circuit", "ei-iron-mechanical-parts")
 --ei_lib.recipe_swap("ei-loader", "electronic-circuit", "ei-iron-mechanical-parts") --This overrides loader patch
-
-ei_lib.add_unlock_recipe("ei-advanced-port","kr-small-roboport")
-ei_lib.add_unlock_recipe("ei-advanced-port","kr-big-roboport")
-ei_lib.add_unlock_recipe("ei-electricity-power","kr-wind-turbine")
-ei_lib.add_unlock_recipe("atomic-bomb","nuclear-artillery-shell")
-ei_lib.add_unlock_recipe("rocket-silo","ei-orbital-combinator")
-ei_lib.add_unlock_recipe("ei-electronic-parts","electronic-components") --add k2 electronic components to EI equivalent
-ei_lib.add_unlock_recipe("lithium-processing","lithium-chloride")
 
 --====================================================================================================
 -- SPECIAL CASES
 --====================================================================================================
 
 if data.raw.technology["uranium-mining"] and data.raw.recipe["centrifuge"] then
-  table.insert(data.raw.technology["uranium-mining"].effects, {type = "unlock-recipe", recipe = "centrifuge"})
   data.raw.recipe.centrifuge.enabled = false
 
   data.raw.lab.lab.surface_conditions = nil
@@ -296,9 +244,6 @@ for _, recipe in pairs(data.raw.recipe) do
   if ei_lib.contains(recipe.name,"crusher") then recipe.surface_conditions = nil end
 
 --This was failing silently, added sanity checks, but seems unnecessary at this time? 4-14-25
-  if ei_lib.endswith(recipe.name,"-asteroid-crushing") and data.raw.technology and data.raw.technology[recipe.name] then
-    ei_lib.add_unlock_recipe(recipe.name,"crusher")
-  end
 
   if recipe.subgroup == "fill-barrel" and recipe.ingredients then
     for _, ingredient in pairs(recipe.ingredients) do
@@ -762,8 +707,3 @@ data:extend({
 },
 
 })
-
-ei_lib.add_unlock_recipe("space-science-pack","ei-space-data")
-
-ei_lib.add_unlock_recipe("electronics","ei-cable-to-plates")
-ei_lib.add_unlock_recipe("electronics","ei-cable-to-copper-parts")

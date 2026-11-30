@@ -18,26 +18,6 @@ end
 --====================================================================================================
 --CHANGES
 --====================================================================================================
---[[]
--- change where loaders are unlocked
-ei_lib.remove_unlock_recipe("logistics", "ei-loader")
-table.insert(data.raw.technology["fast-inserter"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-loader"
-})
-
-ei_lib.remove_unlock_recipe("logistics-2", "ei-fast-loader")
-table.insert(data.raw.technology["advanced-circuit"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-fast-loader"
-})
-
-ei_lib.remove_unlock_recipe("logistics-3", "ei-express-loader")
-table.insert(data.raw.technology["bulk-inserter"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-express-loader"
-})
-]]
 -- make new loader recipes
 ei_lib.recipe_new("ei-loader", {
     {type="item", name="transport-belt", amount=4},
