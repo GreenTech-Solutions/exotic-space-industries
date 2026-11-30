@@ -54,32 +54,6 @@ local new_autoplace_settings = {
     }
 }
 
---APPLY CHANGES
-------------------------------------------------------------------------------------------------------
-
-for i,v in pairs(data.raw["map-gen-presets"].default) do
-
-    if not (type(data.raw["map-gen-presets"].default[i]) == "table") then
-        goto continue
-    end
-
-    -- skip default settings
-    if i == "default" then
-        goto continue
-    end
-
-    if not v.basic_settings then
-        data.raw["map-gen-presets"].default[i].basic_settings = {}
-    end
-
-    data.raw["map-gen-presets"].default[i].basic_settings.autoplace_settings = new_autoplace_settings
-
-    log("Removed gaia tiles from map-gen-presets: ".. i)
-    
-    ::continue::
-
-end
-
 -- add a new EI-default setting
 data.raw["map-gen-presets"].default["ei-default"] = {
     order = "a",

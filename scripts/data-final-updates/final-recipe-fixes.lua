@@ -1,31 +1,29 @@
 -- fix recipes that are broken due to patches
 
-local ei_data = require("lib/data")
 local ei_lib = require("lib/lib")
 
 --====================================================================================================
 --FINAL RECIPE FIXES
 --====================================================================================================
 
--- loop over all recipes and apply fix_recipe
-for i,v in pairs(data.raw.recipe) do
-    -- get mode of recipe
-
-	ei_lib.fix_recipe(i)
+-- Apply recipe fixes only to recipes owned by ESI.
+local function is_ei_recipe(name)
+    return string.sub(name, 1, 3) == "ei-" or string.sub(name, -11) == "-metalworks"
 end
 
-
--- hide all barrel rcipes that were added by autobarreling from player
--- check if recipe is in fill-barrel or empty-barrel subgroup
-
-for i,v in pairs(data.raw.recipe) do
-    if data.raw.recipe[i].subgroup == "fill-barrel" or data.raw.recipe[i].subgroup == "barrel" then
-        data.raw.recipe[i].hide_from_player_crafting = true
+for name, _ in pairs(data.raw.recipe) do
+    if is_ei_recipe(name) then
+        ei_lib.fix_recipe(name)
     end
 end
 
-local rocket_part_recipe = data.raw["recipe"]["rocket-part"]
-rocket_part_recipe.ingredients = {{type = "item", name = "ei-rocket-parts", amount = 1}}
+
+-- Hide ESI barrel recipes from player crafting.
+for name, recipe in pairs(data.raw.recipe) do
+    if is_ei_recipe(name) and (recipe.subgroup == "fill-barrel" or recipe.subgroup == "barrel") then
+        recipe.hide_from_player_crafting = true
+    end
+end
 
 -- error(serpent.block(data.raw.technology['planet-discovery-gleba']))
 
@@ -83,19 +81,7 @@ local recipes = {
     "ei-plastic-crushed-coke",
     "ei-rocket-parts-odd-plating",
     "ei-insulated-wire",
-    "firearm-magazine",
-    "piercing-rounds-magazine",
-    "uranium-rounds-magazine",
     "ei-compound-ammo",
-    "shotgun-shell",
-    "piercing-shotgun-shell",
-    "cannon-shell",
-    "explosive-cannon-shell",
-    "uranium-cannon-shell",
-    "explosive-uranium-cannon-shell",
-    "artillery-shell",
-    "rocket",
-    "explosive-rocket",
     "ei-molten-steel-oxygen",
     "ei-ceramic-water",
     "ei-solid-fuel-residual-oil",
@@ -129,60 +115,31 @@ end
 
 for i,v in pairs(crafting_categories) do
     for i2,v2 in pairs(data.raw["recipe"]) do
-        if ei_lib.table_contains_value(v2.categories or {}, v) then
+        if is_ei_recipe(i2) and ei_lib.table_contains_value(v2.categories or {}, v) then
             v2.allow_productivity = true
         end
     end
 end
 
 
--- fix recipes that need vanilla iron-ore, copper-ore or iron-gear-wheel/iron-stick
--- loop over all recipes
-for name,recipe in pairs(data.raw.recipe) do
-    ei_lib.recipe_swap(name, "iron-gear-wheel", "ei-iron-mechanical-parts")
-    ei_lib.recipe_swap(name, "iron-stick", "ei-copper-mechanical-parts")
-    ei_lib.recipe_swap(name, "nuclear-fuel", "ei-uranium-235-fuel")
-    ei_lib.recipe_swap(name, "ei-space-data", "space-science-pack")
-    ei_lib.recipe_swap(name, "ei-space-data", "space-science-pack")
-    ei_lib.recipe_swap(name, "burner-assembling-machine", "ei-steam-assembler")
-    ei_lib.recipe_swap(name, "iron-beam", "iron-plate")
-    ei_lib.recipe_swap(name, "steel-beam", "steel-plate")
+-- Apply mechanical-part substitutions to ESI recipes.
+for name, recipe in pairs(data.raw.recipe) do
+    if is_ei_recipe(name) then
+        ei_lib.recipe_swap(name, "iron-gear-wheel", "ei-iron-mechanical-parts")
+        ei_lib.recipe_swap(name, "iron-stick", "ei-copper-mechanical-parts")
+        ei_lib.recipe_swap(name, "nuclear-fuel", "ei-uranium-235-fuel")
+        ei_lib.recipe_swap(name, "ei-space-data", "space-science-pack")
+        ei_lib.recipe_swap(name, "burner-assembling-machine", "ei-steam-assembler")
+        ei_lib.recipe_swap(name, "iron-beam", "iron-plate")
+        ei_lib.recipe_swap(name, "steel-beam", "steel-plate")
+    end
 end
-
-ei_lib.recipe_swap("fission-reactor-equipment", "uranium-fuel-cell", "ei-uranium-235-fuel")
-
-ei_lib.recipe_swap("concrete", "ei-copper-mechanical-parts", "iron-stick")
-ei_lib.recipe_swap("refined-concrete", "ei-copper-mechanical-parts", "iron-stick")
 
 ei_lib.add_unlock_recipe("ei-morphium-usage","ei-concentrated-morphium-light-oil")
 ei_lib.add_unlock_recipe("ei-morphium-usage","ei-concentrated-morphium-kerosene")
 ei_lib.add_unlock_recipe("ei-morphium-usage","ei-concentrated-morphium-heavy-oil")
 ei_lib.add_unlock_recipe("ei-morphium-usage","ei-concentrated-morphium-lubricant")
 
-ei_lib.enable_from_start("iron-stick")
-ei_lib.enable_from_start("iron-gear-wheel")
-ei_lib.enable_from_start("kr-blank-tech-card")
-
---ei_lib.add_unlock_recipe("inhibitor-lamp","inhibitor-lamp") --?
-ei_lib.recipe_swap("splitter", "electronic-circuit", "ei-iron-mechanical-parts")
---ei_lib.recipe_swap("ei-loader", "electronic-circuit", "ei-iron-mechanical-parts") --This overrides loader patch
-
---====================================================================================================
--- SPECIAL CASES
---====================================================================================================
-
-if data.raw.technology["uranium-mining"] and data.raw.recipe["centrifuge"] then
-  data.raw.recipe.centrifuge.enabled = false
-
-  data.raw.lab.lab.surface_conditions = nil
-end
-
-data.raw.recipe["transport-belt"].categories = {"crafting"}
-data.raw.recipe["underground-belt"].categories = {"crafting"}
-data.raw.recipe["splitter"].categories = {"crafting"}
-
--- error(serpent.block(data.raw.technology["uranium-mining"]))
--- error(serpent.block(data.raw.recipe["centrifuge"]))
 
 --====================================================================================================
 -- BARRELS AND MISC
@@ -229,56 +186,41 @@ end
 
 
 
-for _, recipe in pairs(data.raw.recipe) do
+for name, recipe in pairs(data.raw.recipe) do
+  if is_ei_recipe(name) then
+    recipe.always_show_made_in = false
+    recipe.always_show_products = false
+    recipe.hide_from_signal_gui = false
+    recipe.result_is_always_fresh = nil
+    mark_item_products_always_fresh(recipe)
+    mark_item_products_always_fresh(recipe.normal)
+    mark_item_products_always_fresh(recipe.expensive)
+    recipe.unlock_results = true
 
-  recipe.always_show_made_in = false
-  recipe.always_show_products = false
-  recipe.hide_from_signal_gui = false
-  recipe.result_is_always_fresh = nil
-  mark_item_products_always_fresh(recipe)
-  mark_item_products_always_fresh(recipe.normal)
-  mark_item_products_always_fresh(recipe.expensive)
-  recipe.unlock_results = true
+    if ei_lib.contains(recipe.name,"recycler") then recipe.surface_conditions = nil end
+    if ei_lib.contains(recipe.name,"crusher") then recipe.surface_conditions = nil end
 
-  if ei_lib.contains(recipe.name,"recycler") then recipe.surface_conditions = nil end
-  if ei_lib.contains(recipe.name,"crusher") then recipe.surface_conditions = nil end
+    --This was failing silently, added sanity checks, but seems unnecessary at this time? 4-14-25
 
---This was failing silently, added sanity checks, but seems unnecessary at this time? 4-14-25
-
-  if recipe.subgroup == "fill-barrel" and recipe.ingredients then
-    for _, ingredient in pairs(recipe.ingredients) do
-      overwrite_barrel_capacity(ingredient, ei_lib.config("barrel-capacity"))
+    if recipe.subgroup == "fill-barrel" and recipe.ingredients then
+      for _, ingredient in pairs(recipe.ingredients) do
+        overwrite_barrel_capacity(ingredient, ei_lib.config("barrel-capacity"))
+      end
     end
+
   end
 
-  if recipe.subgroup == "empty-barrel" and recipe.results then
+  if (is_ei_recipe(name) or string.sub(name, 1, 9) == "empty-ei-") and recipe.subgroup == "empty-barrel" and recipe.results then
     for _, result in pairs(recipe.results) do
       overwrite_barrel_capacity(result, ei_lib.config("barrel-capacity"))
     end
   end
-  
 end
 
 
 --====================================================================================================
 -- FLUID TINTS
 --====================================================================================================
-
-data.raw.recipe["rocket-fuel"].crafting_machine_tint =
-{
-    primary = {r=0.88, g=0.53, b=0.16, a = 1.000},
-    secondary = {r=0.49, g=0.48, b=0.46, a = 1.000},
-    tertiary = {r=0.57, g=0.7, b=0.47, a = 1.000},
-    quaternary = {r=0.83, g=0.11, b=0.05, a = 1.000}
-}
-
-data.raw.recipe["heavy-oil-cracking"].crafting_machine_tint =
-{
-    primary = {r=0.57, g=0.7, b=0.47,a = 1.000},
-    secondary = {r=0.75, g=0.88, b=0.75, a = 1.000},
-    tertiary = {r = 0.854, g = 0.659, b = 0.576, a = 1.000},
-    quaternary = {r = 1.000, g = 0.494, b = 0.271, a = 1.000}
-}
 
 data.raw.recipe["ei-solid-fuel-residual-oil"].crafting_machine_tint =
 {

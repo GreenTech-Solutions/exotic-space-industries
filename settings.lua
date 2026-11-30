@@ -5,33 +5,6 @@ local localMinimumFullUpdateTicks =  9 --default is 60
 local localMaximumFullUpdateTicks =  6003 --divides evenly
 data:extend({
   {
-      name = "ei-pipe-to-ground-length",
-      type = "int-setting",
-      setting_type = "startup",
-      default_value = 20,
-      minimum_value = 10,
-      maximum_value = 40,
-      order  = "a5",
-  },
-
-  {
-      name = "ei-nuclear-reactor-energy-output",
-      type = "string-setting",
-      setting_type = "startup",
-      default_value = "200MW",
-      allowed_values = {"75MW", "150MW", "200MW", "225MW", "300MW"},
-      order  = "a6",
-  },
-
-  {
-      name = "ei-nuclear-reactor-remove-bonus",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = true,
-      order  = "a7",
-  },
-
-  {
       name = "ei-barrel-capacity",
       type = "int-setting",
       setting_type = "startup",
@@ -39,24 +12,6 @@ data:extend({
       minimum_value = 50,
       maximum_value = 5000,
       order  = "a8",
-  },
-
-  {
-      name = "ei-loader-prototype-complexity",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = true,
-      order  = "a9",
-  },
-
-  {
-      name = "ei-rocket-lift-capacity-buff",
-      type = "int-setting",
-      setting_type = "startup",
-      default_value = 10,
-      minimum_value = 0,
-      maximum_value = 20,
-      order  = "a10",
   },
 
   {
@@ -160,14 +115,6 @@ data:extend({
       minimum_value = localMinimumFullUpdateTicks,
       maximum_value = localMaximumFullUpdateTicks,
       order  = "b6",
-  },
-
-  {
-      name = "ei-expanded-gui",
-      type = "bool-setting",
-      setting_type = "startup",
-      default_value = true,
-      order  = "c1a",
   },
 
   {
