@@ -1,0 +1,10 @@
+# Gallery of the mod portal page, in order: screenshots of the original mod by Eliont
+# (https://mods.factorio.com/mod/exotic-space-industries).
+https://assets-mod.factorio.com/assets/9909a20df58192aa866d1cb0d650d7447d1427c2.png
+https://assets-mod.factorio.com/assets/62afe1f95e56d49fcb8d4e7337f6931b8fe89aab.png
+https://assets-mod.factorio.com/assets/c1f8ee9950bcc45b72736358235f1929c312a5c9.png
+https://assets-mod.factorio.com/assets/59893c7f93d6cf71cee343f1c27aebf39e91bb3e.png
+https://assets-mod.factorio.com/assets/d3a60f5905d88e60a225594774260fbd8334c55b.png
+https://assets-mod.factorio.com/assets/c87b4127ae4bfa5862da13d4fe0647c37bdcdac4.png
+https://assets-mod.factorio.com/assets/1e40f3980b7dfc501f7986227845f4425f076154.png
+https://assets-mod.factorio.com/assets/815c65efe43cd4a1de1bb1b6122b9df10c8bcfcb.png

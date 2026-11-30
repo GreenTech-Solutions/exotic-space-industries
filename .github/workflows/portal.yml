@@ -1,6 +1,6 @@
 name: Portal details
 
-# Sets the mod portal page from tools/portal/: gh workflow run portal.yml
+# Sets the mod portal page and its gallery from tools/portal/: gh workflow run portal.yml
 on:
   workflow_dispatch:
 
@@ -16,5 +16,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set the portal details
         run: tools/portal/details.sh
+        env:
+          FACTORIO_TOKEN: ${{ secrets.FACTORIO_TOKEN }}
+      - name: Set the portal gallery
+        run: tools/portal/images.sh
         env:
           FACTORIO_TOKEN: ${{ secrets.FACTORIO_TOKEN }}
