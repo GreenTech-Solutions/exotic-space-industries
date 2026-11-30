@@ -458,6 +458,8 @@ local function on_destroyed_entity(event)
     ei_induction_matrix.on_destroyed_entity(entity)
     ei_black_hole.on_destroyed_entity(entity, transfer)
     ei_gate.on_destroyed_entity(entity, transfer)
+    -- Врата удаляют себя и свой контейнер сами; остальным обработчикам сущность уже не нужна.
+    if not entity.valid then return end
     ei_fueler.on_destroyed_entity(entity, transfer)
     em_trains.on_destroyed_entity(entity)
     orbital_combinator.rem(entity)
