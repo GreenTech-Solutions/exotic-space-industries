@@ -17,9 +17,16 @@ if ! $dry && [ -z "${FACTORIO_TOKEN:-}" ]; then
   exit 1
 fi
 
-json() { python3 -c 'import json, sys; r = json.loads(sys.argv[1]); v = r.get(sys.argv[2])
-if v is None: sys.exit(f"error: {r.get(\"error\")}: {r.get(\"message\")}")
-print(v)' "$1" "$2"; }
+json() {
+  python3 - "$1" "$2" <<'PY'
+import json, sys
+r = json.loads(sys.argv[1])
+v = r.get(sys.argv[2])
+if v is None:
+    sys.exit("error: %s: %s" % (r.get("error"), r.get("message")))
+print(v)
+PY
+}
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
