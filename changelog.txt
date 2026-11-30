@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-11-30
+  Features:
+    - rename to exotic-space-industries-razi, a save with the original mod switches to this one
+  Bugfixes:
+    - drop wire, tank GUI and impact sound fields that Factorio 2.1 no longer reads, their graphics are gone
+---------------------------------------------------------------------------------------------------
 Version: 3.2.1
 Date: 01-11-26
   Bugfixes:
@@ -506,5 +513,4 @@ Date: 01-03-25
     - EI containers / loaders / advanced bots back on menu, fueler and trains not yet, later
     - Muluna (planet-muluna) compatibility
     - Fixed recipes
-    - Foxed localization
-
+    - Foxed localization
