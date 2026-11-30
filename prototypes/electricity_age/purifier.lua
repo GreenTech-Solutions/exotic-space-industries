@@ -390,7 +390,7 @@ data:extend({
         energy_required = 1,
         ingredients = {
             {type = "fluid", name = "water", amount = 5},
-            {type = "item", name = "ei-iron-chunk", amount = 5},
+            {type = "item", name = "iron-ore", amount = 5},
         },
         results = {
             {type = "fluid", name = "ei-dirty-water", amount = 5},
@@ -410,7 +410,7 @@ data:extend({
         energy_required = 1,
         ingredients = {
             {type = "fluid", name = "water", amount = 5},
-            {type = "item", name = "ei-copper-chunk", amount = 5},
+            {type = "item", name = "copper-ore", amount = 5},
         },
         results = {
             {type = "fluid", name = "ei-dirty-water", amount = 5},

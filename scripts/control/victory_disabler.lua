@@ -1,4 +1,4 @@
--- disable vanilla victory condition by rocket launch
+-- Add ESI statistics to the victory screen
 
 local victory_disabler = {}
 
@@ -8,11 +8,6 @@ local victory_disabler = {}
 
 
 function victory_disabler.init()
-    for _, interface in pairs{"silo_script", "better-victory-screen"} do
-        if remote.interfaces[interface] and remote.interfaces[interface]["set_no_victory"] then
-          remote.call(interface, "set_no_victory", true)
-        end
-    end
 end
 
 

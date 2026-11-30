@@ -68,6 +68,3 @@ miner.radius_visualisation_picture = data.raw["mining-drill"]["electric-mining-d
 miner.resource_searching_radius = 2
 
 data:extend({miner})
-
-data.raw["mining-drill"]["burner-mining-drill"].next_upgrade = "ei-steam-miner"
-data.raw["mining-drill"]["burner-mining-drill"].fast_replaceable_group = "burner-mining-drill"

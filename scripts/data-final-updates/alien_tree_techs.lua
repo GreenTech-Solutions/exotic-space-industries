@@ -7,7 +7,7 @@
 --   * dependent on the anchor lab technology (resonance synthesizer), on optional extra lab
 --     technologies (node.technologies) and on the meta technologies of its in-row prerequisite nodes
 -- Runs at the very end of data-final-fixes, after every script that touches technology costs or
--- prerequisites (tech flattening, age packs, pack cycles, debloat, ...).
+-- prerequisites, age packs, and pack-cycle guards.
 --====================================================================================================
 
 local alien_tree = require("lib/alien_tree")
@@ -33,7 +33,7 @@ alien_tree.for_each_node(function(node)
     technology.hidden = nil
     technology.enabled = true
     technology.visible_when_disabled = true
-    -- the age attribute would give the technology age science packs again (no-triggers setting)
+    -- age metadata does not assign research packs in this final pass
     technology.age = nil
 
     if node.keep_prerequisites then

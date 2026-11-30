@@ -142,28 +142,20 @@ local function make_holo(dest, icon_size, ani_size, lenght, scale)
 end
 
 make_holo("moon", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["rocket-silo"].effects, {type = "unlock-recipe", recipe = "ei-holo-moon"})
 
 make_holo("mars", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["planet-discovery-vulcanus"].effects, {type = "unlock-recipe", recipe = "ei-holo-mars"})
 
 make_holo("sulf", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["planet-discovery-gleba"].effects, {type = "unlock-recipe", recipe = "ei-holo-sulf"})
 
 make_holo("uran", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["planet-discovery-fulgora"].effects, {type = "unlock-recipe", recipe = "ei-holo-uran"})
 
 make_holo("gas-giant", 256, 384, 8, 0.5)
-table.insert(data.raw["technology"]["planet-discovery-aquilo"].effects, {type = "unlock-recipe", recipe = "ei-holo-gas-giant"})
 
 make_holo("nauvis-orbit", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["rocket-silo"].effects, {type = "unlock-recipe", recipe = "ei-holo-nauvis-orbit"})
 
 make_holo("sun", 128, 256, 8, 0.7)
-table.insert(data.raw["technology"]["promethium-science-pack"].effects, {type = "unlock-recipe", recipe = "ei-holo-sun"})
 
 make_holo("asteroid", 128, 128, 1, 1)
-table.insert(data.raw["technology"]["promethium-science-pack"].effects, {type = "unlock-recipe", recipe = "ei-holo-asteroid"})
 
 make_holo("black-hole", 256, 256, 8, 0.7)
 table.insert(data.raw["technology"]["ei-black-hole"].effects, {type = "unlock-recipe", recipe = "ei-holo-black-hole"})
@@ -171,7 +163,5 @@ table.insert(data.raw["technology"]["ei-black-hole"].effects, {type = "unlock-re
 make_holo("galaxy", 128, 128, 8, 1.2)
 table.insert(data.raw["technology"]["ei-black-hole"].effects, {type = "unlock-recipe", recipe = "ei-holo-galaxy"})
 
--- 3.2.0: gas cloud hologram (destinations/gas.png + gas_animation.png, 8x8 frames of 128 px),
--- unlocked together with the space platform
+-- 3.2.0: gas cloud hologram (destinations/gas.png + gas_animation.png, 8x8 frames of 128 px).
 make_holo("gas", 128, 128, 8, 1)
-table.insert(data.raw["technology"]["space-platform"].effects, {type = "unlock-recipe", recipe = "ei-holo-gas"})

@@ -55,6 +55,10 @@ local function is_candidate(recipe)
     return not is_recycling_recipe and recipe.results and recipe.ingredients
 end
 
+local function is_ei_recipe(name)
+    return string.sub(name, 1, 3) == "ei-" or string.sub(name, -11) == "-metalworks"
+end
+
 -- MELT: exactly one item ingredient (no fluid ingredients) -> fluid results
 -- melt[item][fluid] = {{recipe = name, ratio = fluid_out / item_in}, ...}
 local melt = {}
@@ -141,21 +145,25 @@ for item, fluids in pairs(melt) do
 end
 
 for recipe_name, _ in pairs(loop_recipes) do
-    local recipe = data.raw.recipe[recipe_name]
-    if recipe.allow_productivity then
-        log("Exotic Space Industries: disabled productivity for " .. recipe_name .. " (part of a remelting loop)")
+    if is_ei_recipe(recipe_name) then
+        local recipe = data.raw.recipe[recipe_name]
+        if recipe.allow_productivity then
+            log("Exotic Space Industries: disabled productivity for " .. recipe_name .. " (part of a remelting loop)")
+        end
+        recipe.allow_productivity = false
     end
-    recipe.allow_productivity = false
 end
 
 -- productivity research must not target these recipes either
 for _, technology in pairs(data.raw.technology) do
-    local effects = technology.effects
-    if effects then
-        for i = #effects, 1, -1 do
-            local effect = effects[i]
-            if effect.type == "change-recipe-productivity" and loop_recipes[effect.recipe] then
-                table.remove(effects, i)
+    if string.sub(technology.name, 1, 3) == "ei-" then
+        local effects = technology.effects
+        if effects then
+            for i = #effects, 1, -1 do
+                local effect = effects[i]
+                if effect.type == "change-recipe-productivity" and is_ei_recipe(effect.recipe) and loop_recipes[effect.recipe] then
+                    table.remove(effects, i)
+                end
             end
         end
     end

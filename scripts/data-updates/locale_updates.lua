@@ -42,13 +42,10 @@ data.raw["item"]["ei-fluid-heater"].localised_description = {
     icon_table
 }
 
--- most entities of EI and also vanilla dont have their own description, just their items
--- therefore align them
-
--- if there is an entity matching an item, and the entity has no description, copy the item description
+-- Copy ESI item descriptions to matching ESI entities.
 for item_name, item in pairs(data.raw["item"]) do
 
-    if item.place_result then
+    if string.sub(item_name, 1, 3) == "ei-" and item.place_result and string.sub(item.place_result, 1, 3) == "ei-" then
 
         -- type is entity type, so assembling-machine, rocket-silo, container, 
         local possible_types = {

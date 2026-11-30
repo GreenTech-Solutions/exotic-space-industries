@@ -259,22 +259,6 @@ data:extend({
         },
     },
     {
-        name = "ei-uranium-ore",
-        type = "recipe",
-        categories = {"ei-crushing"},
-        energy_required = 2,
-        ingredients = {
-            {type = "item", name = "ei-uranium-chunk", amount = 1},
-        },
-        results = {
-            {type = "item", name = "uranium-ore", amount_min = 1, amount_max = 10},
-        },
-        always_show_made_in = true,
-        enabled = false,
-        main_product = "uranium-ore",
-    },
-
-    {
         name = "ei-crushed-uranium",
         type = "recipe",
         categories = {"ei-crushing"},
@@ -419,61 +403,3 @@ data:extend({
         main_product = "ei-fission-tech",
     },
 })
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-fission-facility"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-crushed-uranium"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-uranium-ore"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "uranium-processing"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-crushed-pure-uranium"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-uranium-hexafluorite"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-seperate-uranium"
-})
-
-table.insert(data.raw.technology["nuclear-power"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-uranium-235-fuel"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-uranium-test-fuel"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-fission-tech"
-})
-
-table.insert(data.raw.technology["uranium-processing"].effects,  {
-    type = "unlock-recipe",
-    recipe = "ei-uranium-solution"
-})
-
-ei_lib.remove_unlock_recipe("uranium-processing", "uranium-processing")
-ei_lib.remove_unlock_recipe("uranium-processing", "uranium-fuel-cell")

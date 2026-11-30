@@ -8,6 +8,30 @@ end
 
 table.sort(science_pack_names)
 
+local big_lab_inputs = table.deepcopy(data.raw.lab.lab.inputs)
+local age_science_packs = {
+    "ei-dark-age-tech",
+    "ei-steam-age-tech",
+    "ei-electricity-age-tech",
+    "ei-computer-age-tech",
+    "ei-advanced-computer-age-tech",
+    "ei-alien-computer-age-tech",
+    "ei-quantum-age-tech",
+    "ei-fusion-quantum-age-tech",
+    "ei-imersite-quantum-age-tech",
+    "ei-matter-quantum-age-tech",
+    "ei-exotic-age-tech",
+    "ei-black-hole-exotic-age-tech",
+    "ei-alien-resonance-pack",
+}
+
+for _, science_pack_name in ipairs(age_science_packs) do
+    if science_pack_prototypes[science_pack_name] and not ei_lib.table_contains_value(big_lab_inputs, science_pack_name) then
+        table.insert(big_lab_inputs, science_pack_name)
+    end
+end
+
+data.raw.lab["ei-big-lab"].inputs = big_lab_inputs
 
 -- Hidden packs and packs already accepted by the large lab are also accepted by the dummy lab.
 for _, science_pack_name in ipairs(science_pack_names) do
@@ -23,25 +47,11 @@ for _, science_pack_name in ipairs(science_pack_names) do
         if not ei_lib.table_contains_value(data.raw.lab["ei-dummy-lab"].inputs, science_pack_name) then
             table.insert(data.raw.lab["ei-dummy-lab"].inputs, science_pack_name)
         end
-    -- Other active packs are accepted by the large lab.
-    else
-        table.insert(data.raw.lab["ei-big-lab"].inputs, science_pack_name)
     end
 end
 
 -- Age-specific labs intentionally accept only the packs configured for their stage.
 data.raw.lab["ei-dark-age-lab"].inputs = table.deepcopy(ei_data.lab_inputs["dark-age-lab"])
-data.raw.lab.lab.inputs = table.deepcopy(ei_data.lab_inputs["lab"])
-
--- Keep optional third-party research computers compatible with the early science packs.
-if data.raw.lab["kr-spaceship-research-computer"] then
-    data.raw.lab["kr-spaceship-research-computer"].inputs = table.deepcopy(ei_data.lab_inputs["dark-age-lab"])
-end
-
-if data.raw.lab["wood-lab"] then
-    data.raw.lab["wood-lab"].inputs = table.deepcopy(ei_data.lab_inputs["dark-age-lab"])
-end
-
 
 -- Assign active EI packs, hidden packs and packs already accepted by the standard lab to the dummy lab.
 for _, science_pack_name in ipairs(science_pack_names) do
@@ -63,8 +73,5 @@ for _, science_pack_name in ipairs(science_pack_names) do
         if not ei_lib.table_contains_value(dummy_lab_inputs, science_pack_name) then
             table.insert(dummy_lab_inputs, science_pack_name)
         end
-    -- Other modded packs are made available to the vanilla lab.
-    else
-        table.insert(data.raw.lab.lab.inputs, science_pack_name)
     end
 end

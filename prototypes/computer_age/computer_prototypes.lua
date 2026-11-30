@@ -2444,47 +2444,6 @@ data:extend({
         order = "k-a"
     },
 })
-
-table.insert(data.raw["technology"]["processing-unit"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-advanced-semiconductor"
-})
-
-table.insert(data.raw["technology"]["processing-unit"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-rocket-processing-unit"
-})
-
-table.insert(data.raw["technology"]["speed-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-base"
-})
-
-table.insert(data.raw["technology"]["speed-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-part"
-})
-
-table.insert(data.raw["technology"]["productivity-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-base"
-})
-
-table.insert(data.raw["technology"]["productivity-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-part"
-})
-
-table.insert(data.raw["technology"]["efficiency-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-base"
-})
-
-table.insert(data.raw["technology"]["efficiency-module"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-module-part"
-})
-
 table.insert(data.raw["technology"]["ei-quantum-age"].effects, {
     type = "unlock-recipe",
     recipe = "ei-quantum-age-tech"
@@ -2493,16 +2452,6 @@ table.insert(data.raw["technology"]["ei-quantum-age"].effects, {
 table.insert(data.raw["technology"]["ei-quantum-age"].effects, {
     type = "unlock-recipe",
     recipe = "ei-computing-unit"
-})
-
-table.insert(data.raw["technology"]["automation-3"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-advanced-motor"
-})
-
-table.insert(data.raw["technology"]["military-4"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-compound-ammo"
 })
 
 table.insert(data.raw["technology"]["ei-quantum-age"].prerequisites, "rocket-silo")

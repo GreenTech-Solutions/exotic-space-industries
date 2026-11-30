@@ -230,19 +230,7 @@ make_metalworks(2, 4, data.raw["assembling-machine"]["assembling-machine-2"].gra
 make_metalworks(3, 4, data.raw["assembling-machine"]["assembling-machine-3"].graphics_set)
 make_metalworks(4, 4, data.raw["assembling-machine"]["ei-neo-assembler"].graphics_set, "ei-metalworks-4")
 
--- add the metalworks to their respective techs
-table.insert(
-    data.raw["technology"]["automation"].effects,
-    {type = "unlock-recipe", recipe = "ei-metalworks-1"}
-)
-table.insert(
-    data.raw["technology"]["automation-2"].effects,
-    {type = "unlock-recipe", recipe = "ei-metalworks-2"}
-)
-table.insert(
-    data.raw["technology"]["automation-3"].effects,
-    {type = "unlock-recipe", recipe = "ei-metalworks-3"}
-)
+-- add the EI neo-assembler metalworks recipe to its technology
 table.insert(
     data.raw["technology"]["ei-neo-assembler"].effects,
     {type = "unlock-recipe", recipe = "ei-metalworks-4"}
@@ -260,8 +248,8 @@ local recipes_to_add = {
     ["ei-neodym-ingot"] = "ei-neodym-refining",
     ["ei-iron-mechanical-parts"] = "none",
     ["ei-copper-mechanical-parts"] = "none",
-    ["ei-steel-mechanical-parts"] = "steel-processing",
-    ["copper-cable"] = "electronics",
+    ["ei-steel-mechanical-parts"] = "ei-steam-age",
+    ["copper-cable"] = "ei-steam-age",
 }
 
 for recipe_name, tech in pairs(recipes_to_add) do
@@ -270,7 +258,7 @@ for recipe_name, tech in pairs(recipes_to_add) do
     -- make a copy of the recipe and change the category
     local new_recipe = util.table.deepcopy(recipe)
 
-    if tech ~= "none" then
+    if tech ~= "none" and string.sub(recipe_name, 1, 3) == "ei-" then
       ei_lib.add_unlock_recipe(tech,recipe_name)
     end
 

@@ -2880,5 +2880,5 @@ table.insert(data.raw["technology"]["ei-exotic-age"].effects, {
 })
 
 data.raw["technology"]["ei-exotic-age"].prerequisites = {
-    "ei-high-tech-parts", "ei-cavity"
+    "ei-high-tech-parts", "ei-cavity", "ei-quantum-age"
 }

@@ -512,18 +512,6 @@ data:extend({
         icon_size = 128,
         prerequisites = {"ei-steam-age"},
         effects = {
-            {
-                type = "unlock-recipe",
-                recipe = "pipe-to-ground"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "boiler"
-            },
-            {
-                type = "unlock-recipe",
-                recipe = "offshore-pump"
-            }
         },
         unit = {
             count = 100,
@@ -575,10 +563,6 @@ data:extend({
         icon_mipmaps = 4,
         prerequisites = {"steel-processing"},
         effects = {
-            {
-                type = "unlock-recipe",
-                recipe = "storage-tank"
-            },
         },
         unit = {
             count = 100,
@@ -639,14 +623,4 @@ data:extend({
     },
 })
 
--- add steel recipes to steel-processing
-
-table.insert(data.raw["technology"]["steel-processing"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-steel-blend"
-})
-
-table.insert(data.raw["technology"]["steel-processing"].effects, {
-    type = "unlock-recipe",
-    recipe = "ei-steel-plate"
-})
+-- Steel recipes are unlocked by ei-steam-age in set_prerequisites.lua

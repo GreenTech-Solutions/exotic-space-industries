@@ -89,7 +89,7 @@ data:extend({gaia_water})
 local landfill = data.raw.item.landfill
 if landfill and landfill.place_as_tile then
   landfill.place_as_tile.tile_condition = landfill.place_as_tile.tile_condition or {}
-  for _, tile in pairs({"water-shallow", "water-mud", "ei-gaia-water"}) do
+  for _, tile in pairs({"ei-gaia-water"}) do
     if not ei_lib.table_contains_value(landfill.place_as_tile.tile_condition, tile) then
       table.insert(landfill.place_as_tile.tile_condition, tile)
     end

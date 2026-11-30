@@ -12,25 +12,6 @@ local science = ei_data.science
 
 data:extend({
     {
-        name = "ei-temp",
-        type = "technology",
-        icon = ei_graphics_path.."graphics/128_placeholder.png",
-        icon_size = 128,
-        prerequisites = {
-
-        },
-        effects = {
-
-        },
-        unit = {
-            count = 100,
-            ingredients = science["dark-age"],
-            time = 100
-        },
-        enabled = false,
-        visible_when_disabled = true,
-    },
-    {
         name = "ei-dark-age",
         type = "technology",
         icon = ei_graphics_tech_path.."dark-age.png",
@@ -55,7 +36,7 @@ data:extend({
         icon = ei_graphics_tech_path.."steam-age.png",
         icon_size = 128,
         prerequisites = {
-            -- "ei-dark-age",
+            "ei-dark-age",
         },
         effects = {
 
@@ -74,7 +55,7 @@ data:extend({
         icon = ei_graphics_tech_path.."electricity-age.png",
         icon_size = 128,
         prerequisites = {
-            -- "ei-steam-age",
+            "ei-steam-age",
         },
         effects = {
 
@@ -93,7 +74,7 @@ data:extend({
         icon = ei_graphics_tech_path.."computer-age.png",
         icon_size = 128,
         prerequisites = {
-            -- "ei-electricity-age",
+            "ei-electricity-age",
         },
         effects = {
 
@@ -128,7 +109,7 @@ data:extend({
         type = "technology",
         icon = ei_graphics_tech_path.."exotic-age.png",
         icon_size = 128,
-        prerequisites = {},
+        prerequisites = {"ei-quantum-age"},
         effects = {
             
         },

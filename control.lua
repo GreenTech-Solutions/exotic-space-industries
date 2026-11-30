@@ -26,7 +26,6 @@ ei_echo_codex = require("lib/echo_codex")
 ei_loaders_lib = require("lib/ei_loaders_lib")
 
 local ei_util = require("scripts/control/util")
-local ei_tech_scaling = require("scripts/control/tech_scaling")
 local ei_global = require("scripts/control/global")
 local ei_register = require("scripts/control/register_util")
 local ei_powered_beacon = require("scripts/control/powered_beacon")
@@ -235,7 +234,6 @@ end
 local function refresh_runtime_data()
     -- Инициализируем и проверяем глобальные модули и настройки
     ei_global.check_init()
-    ei_tech_scaling.init()
     ei_victory.init()
     ei_compat.check_init()
     orbital_combinator.check_init()
@@ -275,8 +273,22 @@ script.on_configuration_changed(function(event)
         migrated_storage.adopt(old)
     end
 
+    if storage.ei and not storage.ei.razi_ages then
+        storage.ei.razi_ages = true
+        if storage.ei.tech_scale_whitelist then
+            log("exotic-space-industries-razi: research price multiplier "
+                .. game.difficulty_settings.technology_price_multiplier .. " reset to 1")
+            game.difficulty_settings.technology_price_multiplier = 1
+            game.print({"exotic-industries.razi-price-reset"})
+        end
+        storage.ei.tech_scaling = nil
+        storage.ei.tech_scale_whitelist = nil
+        for _, force in pairs(game.forces) do
+            force.reset_technology_effects()
+        end
+    end
+
     refresh_runtime_data()
-    ei_tech_scaling.on_research_finished()
 
     -- stop any Gaia reforge that was running while the game was saved
     storage.ei.gaia_reforged = 1
@@ -446,6 +458,8 @@ local function on_destroyed_entity(event)
     ei_induction_matrix.on_destroyed_entity(entity)
     ei_black_hole.on_destroyed_entity(entity, transfer)
     ei_gate.on_destroyed_entity(entity, transfer)
+    -- Врата удаляют себя и свой контейнер сами; остальным обработчикам сущность уже не нужна.
+    if not entity.valid then return end
     ei_fueler.on_destroyed_entity(entity, transfer)
     em_trains.on_destroyed_entity(entity)
     orbital_combinator.rem(entity)
@@ -527,7 +541,6 @@ script.on_event(defines.events.on_entity_logistic_slot_changed, function(event)
 end)
 
 script.on_event(defines.events.on_research_finished, function(event)
-    ei_tech_scaling.on_research_finished()
     ei_informatron_messager.on_research_finished(event)
     em_trains.on_research_finished(event)
     ei_alien_system.on_research_finished(event)

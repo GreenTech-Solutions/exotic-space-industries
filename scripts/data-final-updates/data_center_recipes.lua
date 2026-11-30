@@ -188,7 +188,7 @@ unlock("ei-data-center")
 -- 2) one recipe per science pack: always 1 pack, 1 computing power per unique component
 for _, pack_name in pairs(big_lab.inputs) do
     local pack = science_pack_prototypes[pack_name]
-    local allowed = pack and not pack.hidden and (balance.include_alien_packs or not ALIEN_PACKS[pack_name])
+    local allowed = pack and string.sub(pack_name, 1, 3) == "ei-" and not pack.hidden and (balance.include_alien_packs or not ALIEN_PACKS[pack_name])
 
     if allowed then
         local source, amount = find_source_recipe(pack_name)

@@ -7,34 +7,25 @@ local ei_lib = require("lib/lib")
 local level_table = {
     ["1"] = {
         "ei-deep-drill",
-        "assembling-machine-1",
         "ei-metalworks-1",
         "ei-copper-beacon",
-        "solar-panel",
-        "electric-mining-drill",
         "ei-crusher",
         "ei-heat-chemical-plant",
-        "oil-refinery",
         "ei-destill-tower",
-        "centrifuge",
-        "pumpjack"
     },
     ["2"] = {
         "ei-advanced-deep-drill",
-        "assembling-machine-2",
         "ei-metalworks-2",
         "ei-iron-beacon",
         "ei-solar-panel-2",
         "ei-advanced-electric-mining-drill",
         "ei-advanced-crusher",
-        "chemical-plant",
         "ei-advanced-refinery",
         "ei-advanced-destill-tower",
         "ei-advanced-centrifuge",
         "ei-deep-pumpjack"
     },
     ["3"] = {
-        "assembling-machine-3",
         "ei-metalworks-3",
         "ei-solar-panel-3",
         "ei-superior-electric-mining-drill",

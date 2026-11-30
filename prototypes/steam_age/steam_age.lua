@@ -87,5 +87,3 @@ heat_furnace_recipe.results = {{type="item", name="ei-heat-steel-furnace", amoun
 heat_furnace_recipe.main_product = "ei-heat-steel-furnace"
 
 data:extend({heat_furnace_item,heat_furnace_entity,heat_furnace_recipe})
-
-ei_lib.add_unlock_recipe("advanced-material-processing", "ei-heat-steel-furnace")
