@@ -256,7 +256,12 @@ script.on_init(function()
         remote.call("freeplay", "set_disable_crashsite", true)
     end
 
-    ei_global.init()
+    if old and storage.ei then
+        -- Saves from the original mod keep their state; on_configuration_changed migrates it.
+        ei_global.check_init()
+    else
+        ei_global.init()
+    end
     refresh_runtime_data()
 
     if game.planets["Gaia"] and not game.get_surface("Gaia") then
