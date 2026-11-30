@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.0
+Date: 2026-11-30
+  Features:
+    - deep deposits on Nauvis are gold and lead only, neodymium comes from the core deposits of Gaia
+    - Exotic Space Industries changes only its own recipes, items and world, and no longer patches other mods
+    - Exotic Space Industries machines keep to their surfaces, an older save gets the plain research prices and science packs back
+    - keep the ages inside Exotic Space Industries, other mods keep their science and technology tree
+  Bugfixes:
+    - the alien terminal's 'Open the alien tech tree' button has its English text again, the key was glued to the line above
+    - the game no longer crashes when an Exotic Space Industries gate is destroyed or mined
+---------------------------------------------------------------------------------------------------
 Version: 1.0.3
 Date: 2026-11-30
   Bugfixes:
