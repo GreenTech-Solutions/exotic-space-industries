@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sets the gallery of the mod portal page from tools/portal/images.txt: downloads each image, uploads it and puts the
-# uploaded images on the page in the listed order. An image id is the SHA1 of the file, so a rerun adds no duplicates.
+# uploaded images on the page in the listed order. An image id is the SHA1 of the file; an image the portal already
+# has is not uploaded again, its SHA1 goes in the list, so the script can be rerun.
 # Needs an API key with "ModPortal: Edit Mods" in FACTORIO_TOKEN. https://wiki.factorio.com/Mod_images_API
 #   gh workflow run portal.yml               run with the repository secret (.github/workflows/portal.yml)
 #   FACTORIO_TOKEN=... tools/portal/images.sh
@@ -37,13 +38,19 @@ while read -r url; do
   n=$((n + 1))
   file="$tmp/$n.png"
   curl -fsSL "$url" -o "$file"
+  sha=$(python3 -c 'import hashlib, sys; print(hashlib.sha1(open(sys.argv[1], "rb").read()).hexdigest())' "$file")
   if $dry; then
-    ids+=("$(shasum -a 1 "$file" | cut -d' ' -f1)")
+    ids+=("$sha")
     continue
   fi
   upload=$(json "$(curl -sS -X POST https://mods.factorio.com/api/v2/mods/images/add \
     -H "Authorization: Bearer $FACTORIO_TOKEN" --form-string "mod=$mod")" upload_url)
-  ids+=("$(json "$(curl -sS -X POST "$upload" -F "image=@$file")" id)")
+  answer=$(curl -sS -X POST "$upload" -F "image=@$file")
+  case "$answer" in
+    # an earlier run uploaded it: the portal refuses a second copy, and the id is the SHA1 of the file
+    *'"Image already exists"'*) ids+=("$sha") ;;
+    *) ids+=("$(json "$answer" id)") ;;
+  esac
 done < "$here/images.txt"
 
 list=$(IFS=,; echo "${ids[*]}")
