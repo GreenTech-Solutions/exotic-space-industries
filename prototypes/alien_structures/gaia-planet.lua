@@ -23,6 +23,9 @@ gaia.lightning_properties.lightning_multiplier_at_night = 0.5
 
 gaia.surface_properties["pressure"] = 2000
 gaia.surface_properties["solar-power"] = 0
+-- Gaia is copied from Fulgora, which carries Fulgora's PlanetsLib planet string.
+-- Without that string, PlanetsLib assigns Gaia its own planet string.
+gaia.surface_properties["planet-str"] = nil
 
 gaia.persistent_ambient_sounds =
 {
