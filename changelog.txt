@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.2
+Date: 2026-12-01
+  Bugfixes:
+    - [control] the research price reset is not announced when Razi Protocol sets its own multiplier back right after
+    - [gaia] Gaia no longer carries the PlanetsLib planet string of Fulgora, so what PlanetsLib keeps to Fulgora stays off Gaia
+    - [k2so] the K2SO quantum packs and the antimatter cube are made before the technology and recipe passes, which now normalise them like the rest
+    - [labs] without Razi Protocol the vanilla lab takes the dark, steam, electricity and computer age packs again, so the computer age can be researched
+---------------------------------------------------------------------------------------------------
 Version: 1.1.1
 Date: 2026-12-01
   Bugfixes:
