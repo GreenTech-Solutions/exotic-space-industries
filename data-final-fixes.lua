@@ -9,6 +9,7 @@ local ei_lib = require("lib/lib")
 --FINAL FIXES
 --====================================================================================================
 
+require("scripts/data-final-updates/k2so_quantum_packs")
 require("scripts/data-final-updates/final-tech-fixes")
 require("scripts/data-final-updates/final-recipe-fixes")
 require("scripts/data-final-updates/set_age_packs")
@@ -20,7 +21,6 @@ require("scripts/data-final-updates/items")
 --COMPATIBILITY
 --====================================================================================================
 
-require("scripts/data-final-updates/k2so_quantum_packs")
 require("scripts/data-final-updates/labs")
 -- data center: one recipe per science pack of the big lab (needs the final lab inputs of labs.lua)
 require("scripts/data-final-updates/data_center_recipes")
