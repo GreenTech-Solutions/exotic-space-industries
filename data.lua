@@ -42,6 +42,9 @@ require("prototypes/exotic_age/exotic_age")
 require("prototypes/dark_age/loaders")
 require("prototypes/electricity_age/robots")
 
+-- alternative recipes for items of other mods leave the recycling of those items alone
+require("prototypes/auto_recycle").keep_own_recipe_recycling()
+
 
 
 --====================================================================================================
