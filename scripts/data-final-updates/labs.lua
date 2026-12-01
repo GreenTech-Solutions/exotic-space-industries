@@ -1,6 +1,21 @@
 local science_pack_prototypes = require("lib/science_packs").get_prototypes()
 local science_pack_names = {}
 
+-- Before computer age, the big lab is unavailable and the dark-age lab accepts only the first three EI packs.
+-- Without Razi Protocol, the vanilla lab must also accept the computer-age pack to let that age be researched.
+-- Razi Protocol assigns lab inputs by age, so keep its vanilla lab inputs unchanged.
+if not mods["razi-protocol"] and data.raw.lab and data.raw.lab.lab then
+    -- Keep existing lab inputs intact and append only available, missing EI packs.
+    for _, science_pack_name in ipairs(ei_data.lab_inputs["lab"]) do
+        -- Skip packs that are unavailable or already accepted by the vanilla lab.
+        if science_pack_prototypes[science_pack_name]
+            and not ei_lib.table_contains_value(data.raw.lab.lab.inputs, science_pack_name)
+        then
+            table.insert(data.raw.lab.lab.inputs, science_pack_name)
+        end
+    end
+end
+
 -- Use a stable order so lab inputs are built deterministically across runs.
 for science_pack_name in pairs(science_pack_prototypes) do
     table.insert(science_pack_names, science_pack_name)
