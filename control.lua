@@ -279,7 +279,13 @@ script.on_configuration_changed(function(event)
             log("exotic-space-industries-razi: research price multiplier "
                 .. game.difficulty_settings.technology_price_multiplier .. " reset to 1")
             game.difficulty_settings.technology_price_multiplier = 1
-            game.print({"exotic-industries.razi-price-reset"})
+            -- Razi Protocol restores its level multiplier during this configuration change, so a non-1 value
+            -- means the reset is temporary. Without the prototype (including older Razi), or at multiplier 1,
+            -- the reset is real and players are notified.
+            local razi_difficulty = prototypes.mod_data["razi-difficulty"]
+            if not razi_difficulty or razi_difficulty.data.technology_price_multiplier == 1 then
+                game.print({"exotic-industries.razi-price-reset"})
+            end
         end
         storage.ei.tech_scaling = nil
         storage.ei.tech_scale_whitelist = nil
