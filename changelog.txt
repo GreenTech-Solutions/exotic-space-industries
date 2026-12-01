@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.1
+Date: 2026-12-01
+  Bugfixes:
+    - the in-game changelog opens again; the history of Exotic Space Industries moves to changelog-esi.txt, so the versions of this fork no longer repeat its old ones
+---------------------------------------------------------------------------------------------------
 Version: 1.1.0
 Date: 2026-11-30
   Features:
