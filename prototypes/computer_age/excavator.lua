@@ -78,6 +78,8 @@ data:extend({
             usage_priority = 'secondary-input',
         },
         allowed_effects = {"speed", "consumption", "pollution", "productivity"},
+        -- It digs stone out of the ground: no ground, no excavator. On a space platform it made stone from melted ice.
+        surface_conditions = {{property = "gravity", min = 0.1}},
         module_slots = 2,
         energy_usage = "3MW",
         fluid_boxes = {
