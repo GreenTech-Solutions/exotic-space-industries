@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.3
+Date: 2026-12-02
+  Bugfixes:
+    - [balance] the excavator cannot be built on space platforms
+    - [recycling] alternative recipes of ESI items and recipes with a fluid by-product also leave the recycling of the item's own recipe alone
+    - [recycling] Exotic Space Industries recipes that make items of other mods (red circuits from wafers, rails, electric engines, rocket fuel, landfill, plates, batteries) no longer take over their recycling, so the recycler gives back the parts of the item's own recipe
+---------------------------------------------------------------------------------------------------
 Version: 1.1.2
 Date: 2026-12-01
   Bugfixes:
