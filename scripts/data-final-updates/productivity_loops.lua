@@ -168,3 +168,93 @@ for _, technology in pairs(data.raw.technology) do
         end
     end
 end
+
+--====================================================================================================
+-- RECYCLING LOOPS
+--====================================================================================================
+-- The recycler builds X-recycling from one recipe of X (since 1.1.3 the item's own recipe) and returns a quarter
+-- of its ingredients. Another recipe of X that needs fewer of an ingredient per X makes a loop with it:
+-- ingredient --recipe--> X --recycling--> more of the ingredient than went in, once the recipe gets enough
+-- productivity (ei-bio-insulated-wire with +300%: x2 plastic and cable; ei-ceramic-water: x1.33 sand).
+-- Such a recipe keeps productivity up to the level at which the loop breaks even; none if even no productivity
+-- does. The recipe the recycling is built from breaks even at +300% and keeps its limit.
+--====================================================================================================
+
+local DEFAULT_MAXIMUM_PRODUCTIVITY = MAX_PRODUCTIVITY_FACTOR - 1
+local EPSILON = 1e-9
+
+-- recycled[item][ingredient] = amount of the ingredient that recycling one item gives back
+local recycled = {}
+for _, recipe in pairs(data.raw.recipe) do
+    local ingredients = recipe.ingredients or {}
+    if ei_lib.table_contains_value(recipe.categories or {}, "recycling") and #ingredients == 1 then
+        local item, kind = entry(ingredients[1])
+        local amount = ingredients[1].amount or ingredients[1][2] or 1
+        if kind == "item" and amount > 0 then
+            for _, result in pairs(recipe.results or {}) do
+                local name, result_kind = entry(result)
+                if result_kind == "item" and name ~= item then
+                    recycled[item] = recycled[item] or {}
+                    recycled[item][name] = (recycled[item][name] or 0) + result_amount(result) / amount
+                end
+            end
+        end
+    end
+end
+
+---Highest productivity bonus at which no ingredient of the recipe comes back from recycling its products at a
+---gain; nil when no product is recycled into an ingredient.
+local function recycling_productivity_limit(recipe)
+    local limit
+    for _, ingredient in pairs(recipe.ingredients or {}) do
+        local ingredient_name, ingredient_kind = entry(ingredient)
+        local ingredient_amount = ingredient.amount or ingredient[2] or 1
+        if ingredient_kind == "item" and ingredient_amount > 0 then
+            -- what one craft gives back without productivity, and what the productive part of it adds per +100%
+            local base, productive = 0, 0
+            for _, result in pairs(recipe.results or {}) do
+                local name, kind = entry(result)
+                local back = kind == "item" and recycled[name] and recycled[name][ingredient_name]
+                if back and name ~= ingredient_name then
+                    local amount = result_amount(result)
+                    base = base + amount * back
+                    productive = productive + math.max(0, amount - (result.ignored_by_productivity or 0)) * back
+                end
+            end
+            if base > 0 then
+                -- base + p * productive <= ingredient_amount
+                local ingredient_limit = productive > 0 and (ingredient_amount - base) / productive or math.huge
+                if not limit or ingredient_limit < limit then
+                    limit = ingredient_limit
+                end
+            end
+        end
+    end
+    return limit
+end
+
+local recipe_names = {}
+for recipe_name in pairs(data.raw.recipe) do
+    recipe_names[#recipe_names + 1] = recipe_name
+end
+table.sort(recipe_names)
+
+for _, recipe_name in ipairs(recipe_names) do
+    local recipe = data.raw.recipe[recipe_name]
+    if is_ei_recipe(recipe_name) and recipe.allow_productivity and is_candidate(recipe) then
+        local current = recipe.maximum_productivity or DEFAULT_MAXIMUM_PRODUCTIVITY
+        local limit = recycling_productivity_limit(recipe)
+        if limit and limit < current - EPSILON then
+            if limit <= EPSILON then
+                recipe.allow_productivity = false
+                log("Exotic Space Industries: disabled productivity for " .. recipe_name
+                    .. " (recycling its product gives back more than it takes)")
+            else
+                -- floor to 1%, so the loop never quite breaks even upwards
+                recipe.maximum_productivity = math.floor(limit * 100 + EPSILON) / 100
+                log("Exotic Space Industries: productivity of " .. recipe_name .. " capped at "
+                    .. recipe.maximum_productivity .. " (recycling its product would give back more than it takes)")
+            end
+        end
+    end
+end
