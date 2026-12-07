@@ -17,10 +17,12 @@ local model = {}
 local COMPUTING_POWER = "ei-computing-power"
 
 -- liquid -> gas conversions for non-insulated pipes
+-- In modpacks that merge ESI fluids with K2, ESI gases are hidden in favor of the shared gases.
 local EVAPORATION = {
-    ["ei-liquid-nitrogen"] = "ei-nitrogen-gas",
-    ["ei-liquid-oxygen"] = "ei-oxygen-gas",
+    ["ei-liquid-nitrogen"] = {"ei-nitrogen-gas", "nitrogen"},
+    ["ei-liquid-oxygen"] = {"ei-oxygen-gas", "kr-oxygen"},
 }
+local evaporation_target_cache = {}
 
 --FLUID HANDLING
 ------------------------------------------------------------------------------------------------------
@@ -30,9 +32,31 @@ local function is_insulated(entity)
     return string.sub(entity.name, 1, 12) == "ei-insulated"
 end
 
+---Returns the first visible gas prototype for a liquid, caching the result for this session.
+local function evaporation_target(fluid_name)
+    local cached_target = evaporation_target_cache[fluid_name]
+    if cached_target ~= nil then
+        return cached_target or nil
+    end
+
+    local candidates = EVAPORATION[fluid_name]
+    if candidates then
+        for _, candidate in ipairs(candidates) do
+            local prototype = prototypes.fluid[candidate]
+            if prototype and not prototype.hidden then
+                evaporation_target_cache[fluid_name] = candidate
+                return candidate
+            end
+        end
+    end
+
+    evaporation_target_cache[fluid_name] = false
+    return nil
+end
+
 ---Destroys the entity after removing the offending fluid (plays the death explosion).
 local function explode(entity, fluid_name, amount)
-    entity.remove_fluid({name = fluid_name, amount = amount})
+    entity.extract_fluid({name = fluid_name, amount = amount})
     entity.die(entity.force)
 end
 
@@ -55,10 +79,38 @@ local function check_fluid_entity(entity)
 
     for fluid_name, amount in pairs(contents) do
         if amount > 0 then
-            local gas = EVAPORATION[fluid_name]
+            local gas = evaporation_target(fluid_name)
+            -- Regular and insulated pipes sharing a fluid segment still evaporate the whole segment.
             if gas then
-                entity.remove_fluid({name = fluid_name, amount = amount})
-                entity.insert_fluid({name = gas, amount = amount})
+                local segment
+                if entity.has_fluid_segment(1) then
+                    segment = entity.get_fluid_segment_fluid(1)
+                end
+
+                local extraction_amount = amount
+                local temperature
+                if segment then
+                    if segment.name == fluid_name then
+                        extraction_amount = segment.amount
+                        temperature = segment.temperature
+                    end
+                else
+                    local fluid = entity.get_fluid(1)
+                    if fluid and fluid.name == fluid_name then
+                        temperature = fluid.temperature
+                    end
+                end
+
+                local extracted = entity.extract_fluid({name = fluid_name, amount = extraction_amount})
+                local inserted = entity.insert_fluid({name = gas, amount = extracted})
+                if inserted < extracted then
+                    entity.extract_fluid({name = gas, amount = inserted})
+                    local fluid = {name = fluid_name, amount = extracted}
+                    if temperature then
+                        fluid.temperature = temperature
+                    end
+                    entity.insert_fluid(fluid)
+                end
             elseif string.find(fluid_name, "ei-heated-", 1, true) then
                 explode(entity, fluid_name, amount)
                 return
