@@ -1,20 +1,15 @@
 ---------------------------------------------------------------------------------------------------
-Version: 1.1.5
-Date: 2026-12-08
-  Info:
-    - The changelog is rewritten in plain words for players, and every version lists the mods it made required, optional, incompatible or removed.
----------------------------------------------------------------------------------------------------
 Version: 1.1.4
 Date: 2026-12-07
   Bugfixes:
     - Cryogenic pipes take fluid out again in Factorio 2.1. Liquid nitrogen and oxygen evaporate into gas without losing any.
-    - Productivity of alternative recipes stops where recycling the product would give back more than the recipe takes: bio insulated wire, ceramic from water, bio electronic parts, bio magnets and circuits from wafers.
+    - Capped productivity of alternative recipes that could be recycled for profit: bio insulated wire, ceramic from water, bio electronic parts, bio magnets and circuits from wafers.
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.3
 Date: 2026-12-02
   Bugfixes:
     - The excavator can no longer be built on space platforms.
-    - Recycling an item gives back the parts of its own recipe. Alternative recipes, recipes with a fluid by-product and Exotic Space Industries recipes for items of other mods (red circuits from wafers, rails, electric engines, rocket fuel, landfill, plates, batteries) no longer take over its recycling.
+    - Recycling an item gives back the ingredients of its main recipe, not of an alternative one.
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.2
 Date: 2026-12-01
@@ -27,7 +22,7 @@ Date: 2026-12-01
 Version: 1.1.1
 Date: 2026-12-01
   Bugfixes:
-    - The in-game changelog opens again. The history of the original Exotic Space Industries moved to changelog-esi.txt.
+    - Fixed the in-game changelog not opening.
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.0
 Date: 2026-11-30
@@ -52,15 +47,10 @@ Date: 2026-11-30
   Bugfixes:
     - A save of the original Exotic Space Industries keeps its gates, trains and Gaia state when it switches to this mod.
 ---------------------------------------------------------------------------------------------------
-Version: 1.0.2
-Date: 2026-11-30
-  Info:
-    - The mod description states what the mod does and credits PreLeyZero and the Exotic Space Industries contributors.
----------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-11-30
   Info:
-    - The mod is titled Exotic Space Industries: Razi Protocol.
+    - Renamed to Exotic Space Industries: Razi Protocol.
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-11-30
