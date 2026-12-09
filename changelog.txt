@@ -2,40 +2,43 @@
 Version: 1.1.4
 Date: 2026-12-07
   Bugfixes:
-    - Cryogenic pipes take fluid out again in Factorio 2.1. Liquid nitrogen and oxygen evaporate into gas without losing any.
-    - Capped productivity of alternative recipes that could be recycled for profit: bio insulated wire, ceramic from water, bio electronic parts, bio magnets and circuits from wafers.
+    - Cryogenic pipes take fluid out again in Factorio 2.1
+    - Liquid nitrogen and oxygen evaporate into gas without losing any
+    - Capped productivity of alternative recipes that could be recycled for profit: bio insulated wire, ceramic from water, bio electronic parts, bio magnets and circuits from wafers
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.3
 Date: 2026-12-02
   Bugfixes:
-    - The excavator can no longer be built on space platforms.
-    - Recycling an item gives back the ingredients of its main recipe, not of an alternative one.
+    - The excavator can no longer be built on space platforms
+    - Recycling an item gives back the ingredients of its main recipe, not of an alternative one
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.2
 Date: 2026-12-01
   Bugfixes:
-    - Without Razi Protocol, the vanilla lab takes the dark, steam, electricity and computer age packs again, so the computer age can be researched.
-    - Gaia no longer gets what PlanetsLib gives to Fulgora.
-    - The K2SO quantum packs and the antimatter cube get the same technology and recipe changes as the other packs.
-    - The chat no longer reports a research price reset when Razi Protocol sets its own price right after.
+    - Without Razi Protocol, the vanilla lab takes the dark, steam, electricity and computer age packs again, so the computer age can be researched
+    - Gaia no longer gets what PlanetsLib gives to Fulgora
+    - The K2SO quantum packs and the antimatter cube get the same technology and recipe changes as the other packs
+    - The chat no longer reports a research price reset when Razi Protocol sets its own price right after
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.1
 Date: 2026-12-01
   Bugfixes:
-    - Fixed the in-game changelog not opening.
+    - Fixed the in-game changelog not opening
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.0
 Date: 2026-11-30
   Major Features:
-    - Exotic Space Industries changes only its own recipes, items and world and no longer patches other mods. Its ages stay inside the mod, so other mods keep their science and technology tree.
+    - Exotic Space Industries changes only its own recipes, items and world and no longer patches other mods
+    - Its ages stay inside the mod, so other mods keep their science and technology tree
   Features:
-    - Deep deposits on Nauvis give only gold and lead. Neodymium comes from the core deposits of Gaia.
-    - Exotic Space Industries machines keep to their surfaces.
+    - Deep deposits on Nauvis give only gold and lead
+    - Neodymium comes from the core deposits of Gaia
+    - Exotic Space Industries machines keep to their surfaces
   Bugfixes:
-    - The "Open the alien tech tree" button of the alien terminal has its English text again.
-    - Fixed a crash when an Exotic Space Industries gate is destroyed or mined.
+    - The "Open the alien tech tree" button of the alien terminal has its English text again
+    - Fixed a crash when an Exotic Space Industries gate is destroyed or mined
   Info:
-    - An existing save gets the plain research prices and science packs back.
+    - An existing save gets the plain research prices and science packs back
   Mods removed:
     - AAI Containers & Warehouses (was optional)
     - AAI Industry (was optional)
@@ -45,19 +48,20 @@ Date: 2026-11-30
 Version: 1.0.3
 Date: 2026-11-30
   Bugfixes:
-    - A save of the original Exotic Space Industries keeps its gates, trains and Gaia state when it switches to this mod.
+    - A save of the original Exotic Space Industries keeps its gates, trains and Gaia state when it switches to this mod
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-11-30
   Info:
-    - Renamed to Exotic Space Industries: Razi Protocol.
+    - Renamed to Exotic Space Industries: Razi Protocol
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-11-30
   Features:
-    - Supports Factorio 2.1.
+    - Supports Factorio 2.1
   Info:
-    - Published as exotic-space-industries-razi, a fork of Exotic Space Industries 3.2.1 by Eliont. A save with the original mod switches to this one.
+    - Published as exotic-space-industries-razi, a fork of Exotic Space Industries 3.2.1 by Eliont
+    - A save with the original mod switches to this one
   Mods optional:
     - Diversitree (new)
     - Fulgoran enemies (new)
