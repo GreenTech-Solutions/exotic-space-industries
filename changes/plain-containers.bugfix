@@ -1,0 +1,2 @@
+Containers, storeboxes and storehouses, plain and filtering, are ordinary chests again, not buffer chests for logistic robots
+Placed ones keep their contents, wires and filters. Plain ones with logistic requests become buffer containers of the same size

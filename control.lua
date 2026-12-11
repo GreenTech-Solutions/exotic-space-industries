@@ -26,6 +26,7 @@ ei_echo_codex = require("lib/echo_codex")
 ei_loaders_lib = require("lib/ei_loaders_lib")
 
 local ei_util = require("scripts/control/util")
+local ei_plain_containers = require("scripts/control/plain_containers")
 local ei_global = require("scripts/control/global")
 local ei_register = require("scripts/control/register_util")
 local ei_powered_beacon = require("scripts/control/powered_beacon")
@@ -299,6 +300,9 @@ script.on_configuration_changed(function(event)
     -- stop any Gaia reforge that was running while the game was saved
     storage.ei.gaia_reforged = 1
 
+    -- plain containers were buffer chests: placed ones become ordinary or green containers (runs on every change, the JSON migration does not need a version bump)
+    ei_plain_containers.migrate()
+
     local own_changes = event.mod_changes and event.mod_changes["exotic-space-industries-razi"]
     if own_changes then
         -- migrations of older saves (all of them are idempotent)
@@ -337,6 +341,11 @@ end)
 local function on_built_entity(entity, event)
     -- Проверяем валидность созданной сущности
     if not ei_util.is_valid(entity) then
+        return
+    end
+
+    -- Replace legacy containers from old blueprints; the replacement emits its own script_raised_built event.
+    if ei_plain_containers.on_built_entity(entity) then
         return
     end
 
