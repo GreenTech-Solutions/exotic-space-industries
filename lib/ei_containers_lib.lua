@@ -66,6 +66,20 @@ entity_base['minable'] = mod_entity_base['minable']
 entity_base['inventory_size'] = mod_entity_base['inventory_size']
 entity_base['next_upgrade'] = nil
 
+local plain_base = table.deepcopy(data.raw["container"]["steel-chest"])
+plain_base.name = mod_entity_base.name
+plain_base.flags = mod_entity_base.flags
+plain_base.icon = mod_entity_base.icon
+plain_base.icon_size = mod_entity_base.icon_size
+plain_base.selection_box = mod_entity_base.selection_box
+plain_base.collision_box = mod_entity_base.collision_box
+plain_base.picture = mod_entity_base.picture
+plain_base.minable = mod_entity_base.minable
+plain_base.inventory_size = mod_entity_base.inventory_size
+plain_base.fast_replaceable_group = mod_entity_base.fast_replaceable_group
+plain_base.max_health = mod_entity_base.max_health
+plain_base.next_upgrade = nil
+
 local item_base = {
     name = "ei-1x1-container",
     type = "item",
@@ -100,6 +114,14 @@ local order_dict = {
     ["yellow"] = "d",
     ["green"] = "f",
     ["pink"] = "g",
+}
+
+local logistic_modes = {
+    blue = {mode = "requester", slots = 1000},
+    yellow = {mode = "storage", slots = 1},
+    red = {mode = "passive-provider", slots = 0},
+    green = {mode = "buffer", slots = 1000},
+    pink = {mode = "active-provider", slots = 0},
 }
 
 
@@ -184,11 +206,25 @@ function ei_containers_lib.add_bigger_containers()
 end
 
 
+---Creates the item, recipe, and entity prototypes for one container variant.
+---This extends the data stage with the requested prototypes.
+---@param size number Container width and height in tiles.
+---@param typus string|nil Variant suffix, or nil for a plain container.
+---@param slots number Number of inventory slots.
+---@param time number Recipe energy required in seconds.
+---@param animation boolean Whether logistic robot door animation should be added.
+---@param ingredients table Recipe ingredients.
+---@return nil Prototypes are added to the data stage.
 function ei_containers_lib.make_all(size, typus, slots, time, animation, ingredients)
     -- build item, recipe, entity
     ei_containers_lib.make_recipe(size, typus, ingredients, time)
     ei_containers_lib.make_item(size, typus)
     ei_containers_lib.make_container(size, slots, typus, animation)
+
+    -- Keep the former buffer-chest prototype available for save migration.
+    if typus == nil or typus == "filter" then
+        ei_containers_lib.make_legacy_container(size, slots, typus)
+    end
 end
 
 function ei_containers_lib.make_recipe(size, typus, ingredients, time)
@@ -243,136 +279,151 @@ function ei_containers_lib.make_item(size, typus)
 end
 
 
-function ei_containers_lib.make_container(size, slots, typus, animation)
-    -- size can be 1 for 1x1, 2 for 2x2, 3 for 3x3, etc.
-    -- type can be blue, red, pink, filter, green, yellow
+---Applies a container's name, geometry, image, mining result, and inventory size.
+---Mutates the supplied prototype and returns values used by robot-door animation.
+---@param container table Container prototype to update.
+---@param size number Container width and height in tiles.
+---@param slots number Number of inventory slots.
+---@param typus string|nil Variant suffix, or nil for a plain container.
+---@return table shape Resolved prototype names and image sizing values.
+local function apply_container_shape(container, size, slots, typus)
+    local typename = typus and "-" .. typus or ""
+    local name = size .. "x" .. size .. "-container"
+    local fullname = "ei-" .. name .. typename
+    local image_size = 512
+    local adjust = 1
 
-    local container = table.deepcopy(entity_base)
-
-    if typus then
-        typename = "-"..typus
-    else
-        typename = ""
-    end
-    
-    -- naming
-    name = size.."x"..size.."-container"
-    fullname = "ei-"..name..typename
-
-    container.name = fullname
-    container.icon = ei_containers_item_path..name..typename..".png"
-    container.next_upgrade = nil
-
-    image_size = 512
-    adjust = 1
-
+    -- Large containers use a larger source image and half scale adjustment.
     if size > 2 then
         image_size = 1024
         adjust = 0.5
     end
 
-    -- size
-    container.selection_box = {{-size/2, -size/2}, {size/2, size/2}}
-    container.collision_box = {{-size/2+0.15, -size/2+0.15}, {size/2-0.15, size/2-0.15}}
-
-    -- picture
-    container.picture.layers[1].filename = ei_containers_entity_path..name..typename..".png"
+    container.name = fullname
+    container.icon = ei_containers_item_path .. name .. typename .. ".png"
+    container.selection_box = {{-size / 2, -size / 2}, {size / 2, size / 2}}
+    container.collision_box = {
+        {-size / 2 + 0.15, -size / 2 + 0.15},
+        {size / 2 - 0.15, size / 2 - 0.15},
+    }
+    container.picture.layers[1].filename = ei_containers_entity_path .. name .. typename .. ".png"
     container.picture.layers[1].width = image_size
     container.picture.layers[1].height = image_size
-
-    container.picture.layers[2].filename = ei_containers_entity_path..name.."_shadow.png"
+    container.picture.layers[2].filename = ei_containers_entity_path .. name .. "_shadow.png"
     container.picture.layers[2].width = image_size
     container.picture.layers[2].height = image_size
-
-    container.picture.layers[1].scale = 0.13*size*adjust
-    container.picture.layers[2].scale = 0.13*size*adjust
-
-    -- inventory
+    container.picture.layers[1].scale = 0.13 * size * adjust
+    container.picture.layers[2].scale = 0.13 * size * adjust
     container.minable.result = fullname
     container.inventory_size = slots
 
-    -- animation
-    if animation then
-        container.robot_door = container.robot_door or {}
-        container.robot_door.animation = {
-            layers = {
-                {
-                    filename = ei_containers_entity_path..name..typename..".png",
-                    priority = "extra-high",
-                    width = image_size,
-                    height = image_size,
-                    scale = 0.13*size*adjust,
-                    frame_count = 1,
-                    line_length = 1,
-                    animation_speed = 1,
-                    repeat_count = 5,
-                },
-                {
-                    filename = ei_containers_entity_path..name.."_beam.png",
-                    priority = "extra-high",
-                    width = image_size,
-                    height = image_size,
-                    scale = 0.13*size*adjust,
-                    frame_count = 5,
-                    line_length = 5,
-                    animation_speed = 1,
-                    run_mode = "backward",
-                },
-                {
-                    filename = ei_containers_entity_path..name.."_shadow.png",
-                    priority = "extra-high",
-                    width = image_size,
-                    height = image_size,
-                    scale = 0.13*size*adjust,
-                    draw_as_shadow = true,
-                    frame_count = 1,
-                    line_length = 1,
-                    animation_speed = 1,
-                    repeat_count = 5,
-                }
-            }
-        }
+    return {
+        name = name,
+        typename = typename,
+        image_size = image_size,
+        adjust = adjust,
+    }
+end
+
+
+---Creates a plain or logistic container prototype with the requested variant settings.
+---Extends the data stage with the configured entity.
+---@param size number Container width and height in tiles.
+---@param slots number Number of inventory slots.
+---@param typus string|nil Variant suffix, or nil for a plain container.
+---@param animation boolean Whether logistic robot door animation should be added.
+---@return nil Prototypes are added to the data stage.
+function ei_containers_lib.make_container(size, slots, typus, animation)
+    -- size can be 1 for 1x1, 2 for 2x2, 3 for 3x3, etc.
+    -- type can be blue, red, pink, filter, green, yellow
+
+    local logistic_mode = logistic_modes[typus]
+    local container_base = logistic_mode and entity_base or plain_base
+    local container = table.deepcopy(container_base)
+    local shape = apply_container_shape(container, size, slots, typus)
+    container.next_upgrade = nil
+
+    -- Preserve the filtering inventory behavior on the ordinary chest prototype.
+    if typus == "filter" then
+        container.inventory_type = "with_filters_and_bar"
     end
 
-    -- for different types of containers
-    if typus then
-        if typus == "filter" then
-            container.inventory_type = "with_filters_and_bar"
-            -- also only 18 slots
-            -- container.inventory_size = 18
-        end
-        -- TODO add animations
+    -- Only logistic variants have robot doors and logistic-mode fields.
+    if logistic_mode then
+        container.type = "logistic-container"
+        container.logistic_mode = logistic_mode.mode
+        container.max_logistic_slots = logistic_mode.slots
 
-        -- different logistic versions
-        if typus == "blue" then
-            container.type = "logistic-container"
-            container.logistic_mode = "requester"
-            container.max_logistic_slots = 1000
+        -- Keep robot delivery visuals exclusive to variants that request them.
+        if animation then
+            container.robot_door = container.robot_door or {}
+            container.robot_door.animation = {
+                layers = {
+                    {
+                        filename = ei_containers_entity_path .. shape.name .. shape.typename .. ".png",
+                        priority = "extra-high",
+                        width = shape.image_size,
+                        height = shape.image_size,
+                        scale = 0.13 * size * shape.adjust,
+                        frame_count = 1,
+                        line_length = 1,
+                        animation_speed = 1,
+                        repeat_count = 5,
+                    },
+                    {
+                        filename = ei_containers_entity_path .. shape.name .. shape.typename .. "_beam.png",
+                        priority = "extra-high",
+                        width = shape.image_size,
+                        height = shape.image_size,
+                        scale = 0.13 * size * shape.adjust,
+                        frame_count = 5,
+                        line_length = 5,
+                        animation_speed = 1,
+                        run_mode = "backward",
+                    },
+                    {
+                        filename = ei_containers_entity_path .. shape.name .. "_shadow.png",
+                        priority = "extra-high",
+                        width = shape.image_size,
+                        height = shape.image_size,
+                        scale = 0.13 * size * shape.adjust,
+                        draw_as_shadow = true,
+                        frame_count = 1,
+                        line_length = 1,
+                        animation_speed = 1,
+                        repeat_count = 5,
+                    }
+                }
+            }
         end
+    end
 
-        if typus == "yellow" then
-            container.type = "logistic-container"
-            container.logistic_mode = "storage"
-            container.max_logistic_slots = 1
-        end
+    data:extend({container})
+end
 
-        if typus == "red" then
-            container.type = "logistic-container"
-            container.logistic_mode = "passive-provider"
-            container.max_logistic_slots = 0
-        end
 
-        if typus == "green" then
-            container.type = "logistic-container"
-            container.logistic_mode = "buffer"
-            container.max_logistic_slots = 1000
-        end
+---Creates the hidden buffer-chest prototype used to migrate existing saves.
+---Extends the data stage with an entity that has no matching item or recipe.
+---@param size number Container width and height in tiles.
+---@param slots number Number of inventory slots.
+---@param typus string|nil Plain or filtering variant suffix.
+---@return nil Prototypes are added to the data stage.
+function ei_containers_lib.make_legacy_container(size, slots, typus)
+    local container = table.deepcopy(entity_base)
+    apply_container_shape(container, size, slots, typus)
+    local original_name = container.name
+    local legacy_name = original_name .. "-legacy"
 
-        if typus == "pink" then
-            container.type = "logistic-container"
-            container.logistic_mode = "active-provider"
-            container.max_logistic_slots = 0
-        end
+    container.name = legacy_name
+    container.minable.result = original_name
+    container.placeable_by = {item = original_name, count = 1}
+    container.hidden = true
+    container.localised_name = {"entity-name." .. original_name}
+    container.localised_description = {"entity-description." .. original_name}
+
+    -- Preserve filter slots and bar on migrated filtering containers.
+    if typus == "filter" then
+        container.inventory_type = "with_filters_and_bar"
     end
 
     data:extend({container})

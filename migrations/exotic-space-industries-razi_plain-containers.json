@@ -1,0 +1,10 @@
+{
+  "entity": [
+    ["ei-1x1-container", "ei-1x1-container-legacy"],
+    ["ei-1x1-container-filter", "ei-1x1-container-filter-legacy"],
+    ["ei-2x2-container", "ei-2x2-container-legacy"],
+    ["ei-2x2-container-filter", "ei-2x2-container-filter-legacy"],
+    ["ei-6x6-container", "ei-6x6-container-legacy"],
+    ["ei-6x6-container-filter", "ei-6x6-container-filter-legacy"]
+  ]
+}
