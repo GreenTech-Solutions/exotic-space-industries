@@ -371,7 +371,7 @@ function ei_containers_lib.make_container(size, slots, typus, animation)
                         repeat_count = 5,
                     },
                     {
-                        filename = ei_containers_entity_path .. shape.name .. shape.typename .. "_beam.png",
+                        filename = ei_containers_entity_path .. shape.name .. "_beam.png",
                         priority = "extra-high",
                         width = shape.image_size,
                         height = shape.image_size,
