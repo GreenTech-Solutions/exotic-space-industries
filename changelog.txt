@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.7
+Date: 2026-12-11
+  Bugfixes:
+    - Containers, storeboxes and storehouses, plain and filtering, are ordinary chests again, not buffer chests for logistic robots
+    - Placed ones keep their contents, wires and filters. Plain ones with logistic requests become buffer containers of the same size
+---------------------------------------------------------------------------------------------------
 Version: 1.1.6
 Date: 2026-12-09
   Info:
