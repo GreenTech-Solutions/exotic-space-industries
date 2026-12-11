@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.8
+Date: 2026-12-11
+  Bugfixes:
+    - Logistic storeboxes and storehouses no longer ask for a robot door image that does not exist
+---------------------------------------------------------------------------------------------------
 Version: 1.1.7
 Date: 2026-12-11
   Bugfixes:
