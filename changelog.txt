@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.9
+Date: 2026-12-12
+  Bugfixes:
+    - Removed the empty Fluid tank research
+    - Electricity age and Advanced steam train require Fluid handling
+---------------------------------------------------------------------------------------------------
 Version: 1.1.8
 Date: 2026-12-11
   Bugfixes:
