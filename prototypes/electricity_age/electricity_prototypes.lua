@@ -1090,7 +1090,7 @@ table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "electroni
 table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-steam-inserter")
 -- table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "logistics")
 table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-steam-assembler")
-table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "ei-tank")
+table.insert(data.raw.technology["ei-electricity-age"].prerequisites, "fluid-handling")
 table.insert(data.raw.technology["ei-computer-age"].prerequisites, "ei-electronic-parts")
 
 table.insert(data.raw.technology["ei-electricity-age"].effects,  {

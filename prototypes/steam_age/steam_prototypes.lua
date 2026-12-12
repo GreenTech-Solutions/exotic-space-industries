@@ -556,22 +556,6 @@ data:extend({
         age = "steam-age",
     },
     {
-        name = "ei-tank",
-        type = "technology",
-        icon = ei_graphics_tech_path.."fluid-handling.png",
-        icon_size = 256,
-        icon_mipmaps = 4,
-        prerequisites = {"steel-processing"},
-        effects = {
-        },
-        unit = {
-            count = 100,
-            ingredients = ei_data.science["steam-age"],
-            time = 20
-        },
-        age = "steam-age",
-    },
-    {
         name = "ei-advanced-coke-processing",
         type = "technology",
         icon = ei_graphics_tech_path.."advanced-coke-processing.png",
