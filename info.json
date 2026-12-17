@@ -2,11 +2,11 @@
   "name": "exotic-space-industries-razi",
   "version": "1.1.9",
   "title": "Exotic Space Industries: Razi Protocol",
-  "author": "Eliont, updated by Alex Green",
+  "author": "Eliont, Alex Green",
   "homepage": "https://github.com/GreenTech-Solutions/exotic-space-industries",
   "factorio_version": "2.1",
   "license": "GPL-3.0-or-later",
-  "description": "Six ages of research with their own science packs, the storm planet Gaia with morphium, and late machines up to the black hole generator. A fork of Exotic Space Industries by Eliont (which continues Exotic Industries by PreLeyZero), maintained for Razi Protocol: the ages stay inside the mod, Razi Protocol places them in its chapters. A save with the original mod can switch to this one.",
+  "description": "Research through six ages with their own science packs, the storm planet Gaia with morphium lakes, and late-game machines up to the black hole generator. Works on its own and with Razi Protocol.",
   "dependencies": [
     "base >= 2.1.0",
     "informatron",
