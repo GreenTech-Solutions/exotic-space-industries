@@ -361,7 +361,7 @@ function steps.salvage(task, port)
     ei_alien_system.on_artifact_salvaged(target, port.entity.force)
 
     local buffer = game.create_inventory(64)
-    target.mine{inventory = buffer, force = port.entity.force, raise_destroyed = true, ignore_minable = false}
+    target.mine{inventory = buffer, raise_destroyed = true, ignore_minable = false}
     for _, stack in pairs(buffer.get_contents()) do
         add_cargo(task, stack.name, stack.quality, stack.count)
     end
