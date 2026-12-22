@@ -69,7 +69,7 @@ remote.call("exotic-industries", "clear_gaia_surfaces")
 
 ## Checks and releases
 
-Workflows come from [factorio-mod-tools](https://github.com/GreenTech-Solutions/factorio-mod-tools). Every push to `main` and every pull request runs the check and a headless load with the required dependencies. A push to `main` releases when semantic-release finds a releasable commit: version, `changelog.txt`, `info.json`, the portal and a GitHub release. A pull request needs a `changes/<name>.<type>` fragment or the `no-notes` label. `portal.yml` sets the portal page from `tools/portal/`.
+Workflows come from [factorio-mod-tools](https://github.com/GreenTech-Solutions/factorio-mod-tools). Every push to `main` and every pull request runs the check and a headless load with the required dependencies. A push to `main` releases when semantic-release finds a releasable commit: version, `changelog.txt`, `info.json`, the portal and a GitHub release. A pull request needs a `changes/<name>.<type>` fragment or the `no-notes` label. The mod portal page is set from `info.json` and `tools/portal/` on a push to `main` that changes them and after a release (`portal.yml`). The gallery is set on a push that changes it (`gallery.yml`).
 
 ## License
 
