@@ -113,7 +113,7 @@ local function pay_computing_power(port, elapsed)
     return false
   end
 
-  port.remove_fluid{name = COMPUTING_POWER, amount = need}
+  port.extract_fluid{name = COMPUTING_POWER, amount = need}
   return true
 end
 

@@ -141,8 +141,12 @@ data:extend({
         selection_box = {{-5.5, -5.5}, {5.5, 5.5}},
         --circuit_wire_connection_point = data.raw["container"]["steel-chest"].circuit_wire_connection_point,
         circuit_wire_max_distance = data.raw["container"]["steel-chest"].circuit_wire_max_distance,
-        circuit_connector_sprites = ei_lib.make_circuit_connector(-0.77, 1.6)[2],
-        circuit_wire_connection_point = ei_lib.make_circuit_connector(-0.77, 1.6)[1]
+        circuit_connector = {
+            {
+                points = ei_lib.make_circuit_connector(-0.77, 1.6)[1],
+                sprites = ei_lib.make_circuit_connector(-0.77, 1.6)[2],
+            }
+        },
     },
     {
         type = "animation",

@@ -62,10 +62,11 @@ function OrbitalCombinator(combinator)
         },
         {
           filename = "__base__/graphics/entity/combinator/constant-combinator-shadow.png",
-          width = 50,
-          height = 34,
+          width = 98,
+          height = 66,
           frame_count = 1,
-          shift = util.by_pixel(9, 6),
+          scale = 0.5,
+          shift = {0.265625, 0.171875},
           draw_as_shadow = true,
         }
       }
@@ -300,12 +301,11 @@ port.window_bounding_box = {{-0.1, -0.1}, {0.1, 0.1}}
 port.fluid_box = {
   volume = ei_balance.orbital_combinator.port_volume,
   pipe_connections = {
-    {direction = defines.direction.north, position = {0, 0}},
-    {direction = defines.direction.east, position = {0, 0}},
-    {direction = defines.direction.south, position = {0, 0}},
-    {direction = defines.direction.west, position = {0, 0}},
+    {direction = defines.direction.north, position = {0, 0}, hide_connection_info = true},
+    {direction = defines.direction.east, position = {0, 0}, hide_connection_info = true},
+    {direction = defines.direction.south, position = {0, 0}, hide_connection_info = true},
+    {direction = defines.direction.west, position = {0, 0}, hide_connection_info = true},
   },
-  hide_connection_info = true,
 }
 make_invisible(port.pictures)
 

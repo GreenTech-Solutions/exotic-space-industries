@@ -163,20 +163,25 @@ pipe.name = "ei-insulated-pipe"
 pipe.minable.result = "ei-insulated-pipe"
 -- pipe.fluid_box.filter = "ei-liquid-nitrogen"
 
--- loop over pictures and swap first part of filename with ei_graphics_insulated_path
--- also treat the hr version of the picture
-for k, v in pairs(pipe.pictures) do
-    if v.filename then
-        local filename = v.filename:match("^.+/(.+)$")
+-- Factorio 2.1.25 PipePrototype uses SpriteVariations; recurse into nested sprite arrays/tables.
+---@param node any
+local function remap_insulated_pipe_pictures(node)
+    if type(node) ~= "table" then return end
+    if node.filename then
+        local filename = node.filename:match("^.+/(.+)$")
         if filename and filename ~= "visualization.png" and filename ~= "disabled-visualization.png" then
             if filename ~= "fluid-flow-high-temperature.png" and filename ~= "fluid-flow-low-temperature.png" and filename ~= "fluid-flow-medium-temperature.png" then
-                v.filename = ei_graphics_insulated_path.."hr-"..filename
+                node.filename = ei_graphics_insulated_path.."hr-"..filename
             else
-                v.filename = ei_graphics_insulated_path..filename
+                node.filename = ei_graphics_insulated_path..filename
             end
         end
     end
+    for _, v in pairs(node) do
+        remap_insulated_pipe_pictures(v)
+    end
 end
+remap_insulated_pipe_pictures(pipe.pictures)
 
 local pipeToGround = util.table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
 pipeToGround.name = "ei-insulated-underground-pipe"
@@ -184,11 +189,20 @@ pipeToGround.minable.result = "ei-insulated-underground-pipe"
 pipeToGround.fluid_box.pipe_connections[2].max_underground_distance = 11
 
 
-for k, v in pairs(pipeToGround.pictures) do
-    if(v.filename) then
-        v.filename = ei_graphics_insulated_path.."hr-"..v.filename:match("^.+/(.+)$")
+---@param node any
+local function remap_insulated_ug_pictures(node)
+    if type(node) ~= "table" then return end
+    if node.filename then
+        local filename = node.filename:match("^.+/(.+)$")
+        if filename then
+            node.filename = ei_graphics_insulated_path.."hr-"..filename
         end
+    end
+    for _, v in pairs(node) do
+        remap_insulated_ug_pictures(v)
+    end
 end
+remap_insulated_ug_pictures(pipeToGround.pictures)
 
 data:extend({
     pipe,
