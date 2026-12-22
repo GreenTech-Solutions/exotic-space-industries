@@ -42,18 +42,25 @@ pipe.fluid_box.filter = "ei-computing-power"
 -- loop over pictures and swap first part of filename with ei_graphics_insulated_path
 -- if filename has pipe in it, without the path part:
 -- set hr version to nil and double scale, size of normal version
-for k, v in pairs(pipe.pictures) do
-    if v.filename then
-        local filename = v.filename:match("^.+/(.+)$")
-        if filename ~= "visualization.png" and filename ~= "disabled-visualization.png" then
+-- Factorio 2.1.25 PipePrototype uses SpriteVariations; recurse into nested sprite arrays/tables.
+---@param node any
+local function remap_data_pipe_pictures(node)
+    if type(node) ~= "table" then return end
+    if node.filename then
+        local filename = node.filename:match("^.+/(.+)$")
+        if filename and filename ~= "visualization.png" and filename ~= "disabled-visualization.png" then
             if filename == "steam.png" or filename == "fluid-background.png" then
-                v.filename = ei_graphics_data_pipe_path.."hr-"..filename
+                node.filename = ei_graphics_data_pipe_path.."hr-"..filename
             else
-                v.filename = ei_graphics_data_pipe_path..filename
+                node.filename = ei_graphics_data_pipe_path..filename
             end
         end
     end
+    for _, v in pairs(node) do
+        remap_data_pipe_pictures(v)
+    end
 end
+remap_data_pipe_pictures(pipe.pictures)
 
 data:extend({
     pipe

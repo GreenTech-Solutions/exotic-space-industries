@@ -35,8 +35,8 @@ data:extend({
         categories = {"ei-resonance-synthesizer"},
         energy_required = pack.time,
         ingredients = {
-            {type = "fluid", name = "ei-morphium", amount = pack.morphium},
-            {type = "fluid", name = "ei-computing-power", amount = pack.computing_power},
+            {type = "fluid", name = "ei-morphium", amount = pack.morphium, fluidbox_index = 2},
+            {type = "fluid", name = "ei-computing-power", amount = pack.computing_power, fluidbox_index = 1},
             {type = "item", name = "ei-resonance-data", amount = pack.resonance_data},
         },
         results = {

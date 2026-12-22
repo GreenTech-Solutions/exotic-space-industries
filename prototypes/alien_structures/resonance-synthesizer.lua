@@ -27,7 +27,6 @@ synthesizer.fluid_boxes = {
     { -- 1: computing power (data network, see data_network.lua)
         volume = 200,
         pipe_covers = pipecoverspictures(),
-        pipe_picture = ei_pipe_data,
         pipe_connections = {
             {flow_direction = "input", direction = defines.direction.east, position = {1, 0}},
         },
@@ -36,6 +35,7 @@ synthesizer.fluid_boxes = {
     { -- 2: morphium (regular pipes)
         volume = 500,
         pipe_covers = pipecoverspictures(),
+        pipe_picture = ei_pipe_data,
         pipe_connections = {
             {flow_direction = "input", direction = defines.direction.west, position = {-1, 0}},
         },
@@ -81,8 +81,8 @@ data:extend({
         categories = {"ei-resonance-synthesizer"},
         energy_required = recipe_data.time,
         ingredients = {
-            {type = "fluid", name = "ei-morphium", amount = recipe_data.morphium},
-            {type = "fluid", name = "ei-computing-power", amount = recipe_data.computing_power},
+            {type = "fluid", name = "ei-morphium", amount = recipe_data.morphium, fluidbox_index = 2},
+            {type = "fluid", name = "ei-computing-power", amount = recipe_data.computing_power, fluidbox_index = 1},
             {type = "item", name = "ei-resonance-data", amount = recipe_data.resonance_data},
         },
         results = {

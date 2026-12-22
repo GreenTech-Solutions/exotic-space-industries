@@ -435,8 +435,7 @@ mining_drill.graphics_set =
 
     status_colors = electric_mining_drill_status_colors(),
 
-    circuit_connector_layer = "object",
-    circuit_connector_secondary_draw_order = { north = 14, east = 26, south = 26, west = 26 },
+    -- Factorio 2.1.15 moved circuit_connector_layer/secondary_draw_order into CircuitConnectorSprites
 
     animation = {
         north =  {
@@ -836,8 +835,7 @@ mining_drill.wet_mining_graphics_set =
 
     status_colors = electric_mining_drill_status_colors(),
 
-    circuit_connector_layer = "object",
-    circuit_connector_secondary_draw_order = { north = 14, east = 44, south = 44, west = 44 },
+    -- Factorio 2.1.15 moved circuit_connector_layer/secondary_draw_order into CircuitConnectorSprites
 
     animation = {
         north = {
@@ -1535,8 +1533,18 @@ mining_drill.wet_mining_graphics_set =
     }
 }
 
-mining_drill.circuit_wire_connection_points = circuit_connectors.points
-mining_drill.circuit_connector_sprites = circuit_connectors.sprites
+do
+    local draw_orders = { 14, 26, 26, 26 }
+    for i = 1, 4 do
+        if circuit_connectors[i] and circuit_connectors[i].sprites then
+            circuit_connectors[i].sprites.render_layer = "object"
+            circuit_connectors[i].sprites.secondary_draw_order = draw_orders[i]
+        end
+    end
+end
+mining_drill.circuit_connector = circuit_connectors
+mining_drill.circuit_wire_connection_points = nil
+mining_drill.circuit_connector_sprites = nil
 
 mining_drill.radius_visualisation_picture = {
     filename = ei_graphics_semi_kirazy_path.."tier_1/electric-mining-drill-radius-visualization.png",

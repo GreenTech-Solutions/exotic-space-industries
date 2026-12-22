@@ -38,7 +38,7 @@ local shadow = {
     width = 500,
     height = 350,
     scale = 0.5,
-    shift = {1.0, 0.2},
+    shift = {0.8, -0.1},
     repeat_count = 64,
     draw_as_shadow = true,
 }

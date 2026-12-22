@@ -73,57 +73,40 @@ data:extend({
           },
           production_type = "input-output"
         },
-        --animation
-        horizontal_animation = {
-            layers = {
-                {
-                    filename = ei_graphics_entity_path.."big-turbine_animation.png",
-                    size = {512*2,512*2},
-                    scale = 0.77/2,
-                    line_length = 5,
-                    lines_per_file = 5,
-                    frame_count = 25,
-                    animation_speed = 0.5,
-                    shift = {0,-0.5} 
-                },
-                {
-                    filename = ei_graphics_entity_path.."big-turbine_pipe.png",
-                    size = {512*2,512*2},
-                    scale = 0.77/2,
-                    line_length = 1,
-                    lines_per_file = 1,
-                    frame_count = 1,
-                    repeat_count = 25,
-                    animation_speed = 0.5,
-                    shift = {0,-0.5} 
-                },
+        -- Factorio 2.1 moved GeneratorPrototype horizontal/vertical_animation into pictures (GeneratorPictureSet)
+        pictures = (function()
+            local turbine_animation = {
+                layers = {
+                    {
+                        filename = ei_graphics_entity_path.."big-turbine_animation.png",
+                        size = {512*2,512*2},
+                        scale = 0.77/2,
+                        line_length = 5,
+                        lines_per_file = 5,
+                        frame_count = 25,
+                        animation_speed = 0.5,
+                        shift = {0,-0.5}
+                    },
+                    {
+                        filename = ei_graphics_entity_path.."big-turbine_pipe.png",
+                        size = {512*2,512*2},
+                        scale = 0.77/2,
+                        line_length = 1,
+                        lines_per_file = 1,
+                        frame_count = 1,
+                        repeat_count = 25,
+                        animation_speed = 0.5,
+                        shift = {0,-0.5}
+                    },
+                }
             }
-        },
-        vertical_animation = {
-            layers = {
-                {
-                    filename = ei_graphics_entity_path.."big-turbine_animation.png",
-                    size = {512*2,512*2},
-                    scale = 0.77/2,
-                    line_length = 5,
-                    lines_per_file = 5,
-                    frame_count = 25,
-                    animation_speed = 0.5,
-                    shift = {0,-0.5} 
-                },
-                {
-                    filename = ei_graphics_entity_path.."big-turbine_pipe.png",
-                    size = {512*2,512*2},
-                    scale = 0.77/2,
-                    line_length = 1,
-                    lines_per_file = 1,
-                    frame_count = 1,
-                    repeat_count = 25,
-                    animation_speed = 0.5,
-                    shift = {0,-0.5} 
-                },
+            return {
+                north = { animation = util.table.deepcopy(turbine_animation) },
+                east  = { animation = util.table.deepcopy(turbine_animation) },
+                south = { animation = util.table.deepcopy(turbine_animation) },
+                west  = { animation = util.table.deepcopy(turbine_animation) },
             }
-        },
+        end)(),
         smoke = {
           {
               name = "smoke",

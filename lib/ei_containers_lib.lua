@@ -36,8 +36,7 @@ local mod_entity_base = {
         result = "ei-1x1-container"
     },
     inventory_size = 48,
-    circuit_connector_sprites = data.raw["container"]["steel-chest"].circuit_connector_sprites,
-    circuit_wire_connection_point = data.raw["container"]["steel-chest"].circuit_wire_connection_point,
+    circuit_connector = table.deepcopy(data.raw["container"]["steel-chest"].circuit_connector),
     circuit_wire_max_distance = data.raw["container"]["steel-chest"].circuit_wire_max_distance,
     -- inventory_type = "with_filters_and_bar",
     scale_info_icons = true,
