@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sets the gallery of the mod portal page from tools/portal/images.txt: downloads each image, uploads it and puts the
-# uploaded images on the page in the listed order. An image id is the SHA1 of the file; an image the portal already
-# has is not uploaded again, its SHA1 goes in the list, so the script can be rerun.
+# Sets the gallery of the mod portal page from tools/portal/images.txt: takes each image from images/ or downloads it,
+# uploads it and puts the uploaded images on the page in the listed order. An image id is the SHA1 of the file; an image
+# the portal already has is not uploaded again, its SHA1 goes in the list, so the script can be rerun.
 # Needs an API key with "ModPortal: Edit Mods" in FACTORIO_TOKEN. https://wiki.factorio.com/Mod_images_API
 #   gh workflow run portal.yml               run with the repository secret (.github/workflows/portal.yml)
 #   FACTORIO_TOKEN=... tools/portal/images.sh
@@ -36,8 +36,10 @@ n=0
 while read -r url; do
   case "$url" in ''|'#'*) continue ;; esac
   n=$((n + 1))
-  file="$tmp/$n.png"
-  curl -fsSL "$url" -o "$file"
+  case "$url" in
+    http*) file="$tmp/$n.png"; curl -fsSL "$url" -o "$file" ;;
+    *) file="$here/images/$url" ;;
+  esac
   sha=$(python3 -c 'import hashlib, sys; print(hashlib.sha1(open(sys.argv[1], "rb").read()).hexdigest())' "$file")
   if $dry; then
     ids+=("$sha")
