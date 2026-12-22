@@ -1,7 +1,0 @@
-Fixed the Resonance Synthesizer mixing up its two fluid inputs
-Fixed a crash when the platform requests scanner consumes computing power
-High capacity turbine is visible again
-Auto fueling towers and gates can be connected to the circuit network again
-Fixed the circuit connector position on advanced and superior drills
-Aligned shadows under conduits, data centers, radio stations and platform requests scanners
-Removed stray fluid connection arrows on the platform requests scanner
