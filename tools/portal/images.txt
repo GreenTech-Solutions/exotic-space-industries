@@ -10,3 +10,5 @@ https://assets-mod.factorio.com/assets/c87b4127ae4bfa5862da13d4fe0647c37bdcdac4.
 08-gate.jpg
 09-gaia-factoriopedia.jpg
 10-drones-salvage.jpg
+11-coal-to-steam.jpg
+12-base-on-gaia.jpg
