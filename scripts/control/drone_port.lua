@@ -357,6 +357,8 @@ function steps.salvage(task, port)
     end
     if game.tick < task.work_until then return end
 
+    if not target.minable then return go_home(task, port) end
+
     -- alien knowledge for broken artifacts on Gaia (same as manual salvaging)
     ei_alien_system.on_artifact_salvaged(target, port.entity.force)
 
@@ -756,7 +758,7 @@ function model.on_player_selected_area(event, alt)
 
     if pending.type == "salvage" then
         params.target = pick_entity(surface, area, {force = "neutral"}, function(entity)
-            return entity.type ~= "resource" and entity.prototype.mineable_properties.minable and entity.name ~= "ei-artifact-flag"
+            return entity.type ~= "resource" and entity.minable and entity.prototype.mineable_properties.minable and entity.name ~= "ei-artifact-flag"
         end)
         if not params.target then return player.print({"exotic-industries.drone-no-target"}) end
 
