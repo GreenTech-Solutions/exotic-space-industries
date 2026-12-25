@@ -492,8 +492,29 @@ end
 
 
 
+-- Enemies and trees die in large numbers and no system above tracks them, so the game skips the handler for them.
+local death_filters = {}
+for index, entity_type in ipairs({
+    "unit",
+    "unit-spawner",
+    "turret",
+    "spider-unit",
+    "spider-leg",
+    "segmented-unit",
+    "segment",
+    "tree",
+}) do
+    death_filters[index] = {
+        filter = "type",
+        type = entity_type,
+        invert = true,
+        mode = index > 1 and "and" or nil,
+    }
+end
+
+script.on_event(defines.events.on_entity_died, on_destroyed_entity, death_filters)
+
 script.on_event({
-    defines.events.on_entity_died,
     defines.events.on_pre_player_mined_item,
     defines.events.on_robot_pre_mined,
     defines.events.on_space_platform_pre_mined,
