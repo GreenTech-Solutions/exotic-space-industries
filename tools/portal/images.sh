@@ -3,7 +3,7 @@
 # uploads it and puts the uploaded images on the page in the listed order. An image id is the SHA1 of the file; an image
 # the portal already has is not uploaded again, its SHA1 goes in the list, so the script can be rerun.
 # Needs an API key with "ModPortal: Edit Mods" in FACTORIO_TOKEN. https://wiki.factorio.com/Mod_images_API
-#   gh workflow run portal.yml               run with the repository secret (.github/workflows/portal.yml)
+#   gh workflow run gallery.yml              run with the repository secret (.github/workflows/gallery.yml)
 #   FACTORIO_TOKEN=... tools/portal/images.sh
 #   tools/portal/images.sh --dry-run         download the images and print their ids without sending them
 set -euo pipefail
