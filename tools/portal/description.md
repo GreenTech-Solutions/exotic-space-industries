@@ -40,7 +40,7 @@ Gaia orbits Fulgora unless another mod has already moved it, and you fly there f
 
 ## Before you install
 
-Back up your save before adding the mod to an existing Space Age game. The deep gold and lead deposits may not appear on an existing Nauvis, so start a new game if you want them. With Razi Protocol and BZ Lead, ESI lead deposits stop generating on Nauvis once the molten lead recipe takes lead plates, even in a new game.
+Back up your save before adding the mod to an existing Space Age game. On an existing Nauvis the deep gold and lead deposits appear only in newly explored chunks. With Razi Protocol and BZ Lead, ESI lead deposits stop generating on Nauvis once the molten lead recipe takes lead plates, even in a new game.
 
 The mod conflicts with the original Exotic Space Industries, Exotic Space Industries: Remembrance, Space Exploration, Factorio+ and Belt Quality.
 
