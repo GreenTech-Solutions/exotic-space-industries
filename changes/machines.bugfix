@@ -1,4 +1,0 @@
-Fixed that overloaded machines stayed disabled after the beacon overload setting was turned off
-Fixed that a fueler ignored settings pasted from another fueler
-Fixed that a fueler of higher quality stopped working after an attempt to mine it with a full inventory
-Fixed that Gaia structures and induction matrix cores lost their quality when dropped

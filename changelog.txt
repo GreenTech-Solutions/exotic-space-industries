@@ -1,4 +1,41 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.14
+Date: 2026-12-27
+  Info:
+    - The logistic group of the orbital combinator gets a new name in existing saves
+  Bugfixes:
+    - The alien matter stabilizer protects exotic matter assemblers in the whole range that it shows
+    - Fixed a crash when the first drone target was removed before the second was selected
+    - Fixed that drones delivered empty blueprints and armor without its equipment
+    - Fixed that drones delivered full magazines instead of begun ones
+    - Fixed that drones reset the spoilage of the items they carried
+    - Fixed that a guard drone used up repair packs when nothing was damaged
+    - Fixed that the drone port ignored drones of higher quality
+    - Fixed that a gate could duplicate items when it ran out of energy during a transfer
+    - Fixed that a gate refilled begun magazines and repair packs in a full exit chest for free
+    - Fixed that a gate was lost when mined with a full inventory
+    - Fixed that a mined gate always came back at normal quality
+    - Fixed that a gate could not be switched off with less than 1 GJ of energy
+    - Fixed that the gate window did not show changes made by other players
+    - Fixed that a gate remote could change the gate of another player
+    - Fixed that gates, the alien terminal and the alien tech tree ignored samples, packs and data of higher quality
+    - Fixed that a gate was destroyed after 10 damage
+    - Fixed that overloaded machines stayed disabled after the beacon overload setting was turned off
+    - Fixed that a fueler ignored settings pasted from another fueler
+    - Fixed that a fueler of higher quality stopped working after an attempt to mine it with a full inventory
+    - Fixed that Gaia structures and induction matrix cores lost their quality when dropped
+    - Fixed that the orbital combinator changed a logistic group named like its platform
+    - Fixed that the orbital combinator showed disabled request sections and ignored section multipliers
+    - Fixed that the orbital combinator showed requests for higher quality items as normal ones
+    - Fixed missing neodymium deposits on Gaia in saves from the original Exotic Space Industries
+    - Fixed locked pipe, boiler, offshore pump and steam engine recipes in saves from the original Exotic Space Industries
+    - Fixed that ruins could replace player structures, blueprint ghosts, chests, player corpses and items on the ground
+  Locale:
+    - Corrected descriptions of the data center, EM charger, storage tanks, diesel and nuclear reactor
+    - Drone texts say that the transfer task keeps carrying one type of item
+    - Corrected Informatron pages on research prices, gates, beacons, refueling towers, the black hole and reactors
+    - Clearer descriptions of the barrel capacity, beacon overload and EM ring settings
+---------------------------------------------------------------------------------------------------
 Version: 1.1.13
 Date: 2026-12-27
   Info:
