@@ -97,11 +97,10 @@ function model.update_overload(entity, ignored)
     if not model.counts_for_overload(entity) then
         return
     end
-    if not settings.startup["ei-beacon-overload"].value then
-        return
-    end
 
-    local overloaded = model.count_beacons(entity, ignored) > MAX_BEACONS
+    -- with the setting off nothing is overloaded, but machines stopped earlier still have to be released
+    local overloaded = settings.startup["ei-beacon-overload"].value
+        and model.count_beacons(entity, ignored) > MAX_BEACONS
     local was_overloaded = storage.ei.overload_icons[entity.unit_number] ~= nil
 
     if overloaded and not was_overloaded then
@@ -132,6 +131,20 @@ function model.update_overload(entity, ignored)
 
         disabled_states[unit_number] = nil
         model.remove_overload_icon(entity)
+    end
+end
+
+---Releases the machines that were overloaded before the setting was switched off. They are looked up on the map and not
+---through their icons: another mod or a command can clear the icons.
+function model.on_configuration_changed()
+    if settings.startup["ei-beacon-overload"].value or not next(storage.ei.overload_icons) then
+        return
+    end
+
+    for _, surface in pairs(game.surfaces) do
+        for _, machine in pairs(surface.find_entities_filtered{type = {"assembling-machine", "furnace", "lab", "rocket-silo", "mining-drill"}}) do
+            model.update_overload(machine)
+        end
     end
 end
 

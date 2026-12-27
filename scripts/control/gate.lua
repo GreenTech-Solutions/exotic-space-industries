@@ -11,6 +11,9 @@ model.energy_costs = {
     ["item"] = 1
 }
 
+-- energy in MJ a transfer leaves in the gate: above the 50 MJ at which model.update_energy switches it off
+model.energy_reserve = 100
+
 -- default exit surface for a new gate
 model.inverse_surface = {
     ["Gaia"] = "nauvis",
@@ -139,8 +142,10 @@ function model.try_calibrate(gate, surface, player, character)
         table.insert(sources, gate_data.container.get_inventory(defines.inventory.chest))
     end
     for _, inventory in pairs(sources) do
-        if inventory and inventory.get_item_count(key) > 0 then
-            inventory.remove({name = key, count = 1})
+        -- a plain name only counts normal quality, a sample of any quality is a sample
+        local quality = inventory and next(inventory.get_item_quality_counts(key))
+        if quality then
+            inventory.remove({name = key, count = 1, quality = quality})
             model.set_calibrated(gate.force, surface.name)
             gate.force.print({"exotic-industries.gate-calibrated", surface_label(surface), "[item=" .. key .. "]"})
             return true
@@ -193,6 +198,10 @@ function model.migrate()
     local gates = storage.ei.gate and storage.ei.gate.gate
     if gates then grandfather_calibrations() end
     for _, data in pairs(gates or {}) do
+        -- up to 1.1.12 the container only had 10 health
+        if util.is_valid(data.container) and data.container.health <= 10 then
+            data.container.health = data.container.max_health
+        end
         local gate = data.gate
         if gate and gate.valid and data.exit
             and not model.is_allowed_exit(gate.surface, game.get_surface(data.exit.surface or "")) then
@@ -261,7 +270,7 @@ function model.get_transfer_inv(transfer)
     if type(transfer) == "number" then
         -- player index
         local player = game.get_player(transfer)
-        return player.get_main_inventory()
+        return player and player.get_main_inventory()
     end
 
     if transfer.valid then
@@ -275,22 +284,32 @@ function model.get_transfer_inv(transfer)
 end
 
 
-function model.transfer_valid(transfer)
+---@param transfer table
+---@param entity LuaEntity
+function model.transfer_valid(transfer, entity)
 
     local target_inv = model.get_transfer_inv(transfer)
-    
+
     if not target_inv then
         -- case for when destroyed by gun f.e. -> need to unregister
         return true
     end
 
-    -- check if target has space for gate item
-    if target_inv.can_insert({name = "ei-gate", count = 1}) then
-        target_inv.insert({name = "ei-gate", count = 1})
+    local item = {name = "ei-gate", count = 1, quality = entity.quality.name}
+    if target_inv.insert(item) == 1 then
         return true
     end
 
-    return false
+    entity.surface.spill_item_stack{
+        position = entity.position,
+        stack = item,
+        enable_looted = true,
+        force = entity.force,
+        allow_belts = false,
+        use_start_position_on_failure = true,
+        drop_full_stack = true,
+    }
+    return true
 
 end
 
@@ -329,6 +348,15 @@ function model.register_gate(gate, container)
 end
 
 
+---Finds an entity of any quality at the position (find_entity with a plain name asks for normal quality).
+---@param surface LuaSurface
+---@param name string
+---@param position MapPosition
+local function find_at(surface, name, position)
+    return surface.find_entities_filtered{name = name, position = position, limit = 1}[1]
+end
+
+
 function model.find_gate(container)
 
     if not container then
@@ -339,7 +367,7 @@ function model.find_gate(container)
         return nil
     end
 
-    local gate = container.surface.find_entity("ei-gate", container.position)
+    local gate = find_at(container.surface, "ei-gate", container.position)
 
     if not gate then
         return nil
@@ -370,12 +398,12 @@ function model.destroy_gate(gate, container)
 
     if not gate and container then
         -- look for gate at container position
-        gate = container.surface.find_entity("ei-gate", container.position)
+        gate = find_at(container.surface, "ei-gate", container.position)
     end
 
     if not container and gate then
         -- look for container at gate position
-        container = gate.surface.find_entity("ei-gate-container", gate.position)
+        container = find_at(gate.surface, "ei-gate-container", gate.position)
     end
 
     local gate_unit = gate and gate.valid and gate.unit_number
@@ -450,24 +478,52 @@ function model.transfer_items(unit, gate)
         if target_inv.is_full() then return end
 
         local success = false
+        -- items the gate can pay for in this pass, an inserted item is always paid and removed from the source
+        local budget = math.floor((gate.energy / 1000000 - model.energy_reserve) / model.energy_costs.item)
 
         -- loop over source inv and try to transfer to target inv
         for i = 1, #source_inv do
-            if source_inv[i].valid_for_read then
-                
-                local transfer_count = target_inv.insert(source_inv[i])
-                if transfer_count > 0 then
+            if budget <= 0 then break end
 
-                    if model.pay_energy(gate, {{count = transfer_count}}) then
+            local stack = source_inv[i]
+            if stack.valid_for_read then
 
-                        source_inv[i].count = source_inv[i].count - transfer_count
-                        success = true
-
-                        ei_victory.count_value("gate_items_transported", transfer_count)
-
+                local transfer_count
+                -- move_stack looks through every slot of the target, insert() is far faster and safe for unused items
+                if util.is_partly_used(stack) then
+                    transfer_count = util.move_stack(stack, target_inv, budget)
+                else
+                    local offered = stack.count
+                    local limit = budget
+                    -- insert() also refills begun items of the target: offer only what fits, all of it is gone then
+                    local refills = stack.is_ammo or stack.is_tool
+                    if refills then
+                        limit = math.min(limit, target_inv.get_insertable_count({name = stack.name, quality = stack.quality}))
                     end
 
-                end 
+                    transfer_count = 0
+                    if limit > 0 then
+                        if offered > limit then
+                            -- insert the stack itself, not its name: quality, spoilage and health stay
+                            stack.count = limit
+                        end
+
+                        transfer_count = target_inv.insert(stack)
+                        if refills then transfer_count = math.min(offered, limit) end
+                        local left = offered - transfer_count
+                        if stack.count ~= left then stack.count = left end
+                    end
+                end
+
+                if transfer_count > 0 then
+
+                    model.pay_energy(gate, {{count = transfer_count}})
+                    budget = budget - transfer_count
+                    success = true
+
+                    ei_victory.count_value("gate_items_transported", transfer_count)
+
+                end
 
             end
         end
@@ -599,9 +655,9 @@ function model.update_energy(unit, gate)
 
         if storage.ei.gate.gate[unit].state == true then
             gate.force.print({"exotic-industries.gate-not-enough-energy", gate.position.x, gate.position.y, gate.surface.name})
+            storage.ei.gate.gate[unit].state = false
+            model.update_viewers(gate)
         end
-
-        storage.ei.gate.gate[unit].state = false
     end
 
     -- update gui if open
@@ -1017,6 +1073,19 @@ function model.update_gui(player, data, ontick)
 end
 
 
+---Full refresh (exit, camera, state) of the console of every player who has this gate open.
+---@param gate LuaEntity
+function model.update_viewers(gate)
+
+    for _, player in pairs(game.connected_players) do
+        if player.gui.relative["ei-gate-console"] and model.find_gate(util.opened_entity(player)) == gate then
+            model.update_gui(player, model.get_data(gate))
+        end
+    end
+
+end
+
+
 function model.update_player_guis()
 
     for _, player in pairs(game.connected_players) do
@@ -1064,8 +1133,7 @@ function model.update_surface(player)
     storage.ei.gate.gate[gate.unit_number].exit.surface = selected_surface
     storage.ei.gate.gate[gate.unit_number].exit_container = nil -- the old container is on another surface
 
-    local data = model.get_data(gate)
-    model.update_gui(player, data)
+    model.update_viewers(gate)
 
 end
 
@@ -1081,21 +1149,21 @@ function model.toggle_state(player)
     local gate = model.find_gate(entity)
     if not gate or not storage.ei.gate.gate[gate.unit_number] then return end
 
-    -- try to toggle state, if not enough energy return
-    local energy = gate.energy
-    if energy < 1000000000 then
+    local gate_data = storage.ei.gate.gate[gate.unit_number]
+    if gate_data.state then
+        -- switching off is always possible
+        gate_data.state = false
+    elseif gate.energy < 1000000000 then
         player.print({"exotic-industries.gate-not-enough-energy", gate.position.x, gate.position.y, gate.surface.name})
     else
         -- switching on: the current exit (e.g. the default one) may still need its sample
-        local gate_data = storage.ei.gate.gate[gate.unit_number]
         local exit_surface = game.get_surface(gate_data.exit.surface or "")
-        if gate_data.state or (exit_surface and model.try_calibrate(gate, exit_surface, player)) then
-            gate_data.state = not gate_data.state
+        if exit_surface and model.try_calibrate(gate, exit_surface, player) then
+            gate_data.state = true
         end
     end
 
-    local data = model.get_data(gate)
-    model.update_gui(player, data)
+    model.update_viewers(gate)
 
 end
 
@@ -1239,7 +1307,9 @@ function model.on_destroyed_entity(entity, transfer)
 
     model.check_global_init()
 
-    if not model.transfer_valid(transfer) then
+    -- the player mines the container, the quality of the item is that of the gate
+    local gate = entity.name == "ei-gate" and entity or find_at(entity.surface, "ei-gate", entity.position)
+    if not model.transfer_valid(transfer, gate or entity) then
         return
     end
 
@@ -1290,26 +1360,6 @@ function model.update()
 
     return true
 
-end
-
----Finds the pending remote selection that belongs to a used gate remote.
----The remote is used while the player has no character, so the event carries no player; the
----pending selection of the player on that surface holding the remote in the cursor is used.
-local function find_remote_user(event)
-    local remotes = storage.ei.gate.remote
-    if not remotes then return nil end
-
-    for player_index, data in pairs(remotes) do
-        local player = data.player
-        if player and player.valid and player.surface.index == event.surface_index then
-            local cursor = player.cursor_stack
-            if cursor and cursor.valid_for_read and cursor.name == "ei-gate-remote" then
-                return player_index, data
-            end
-        end
-    end
-
-    return nil
 end
 
 ---Returns the player of a pending remote selection to the original character.
@@ -1366,15 +1416,18 @@ function model.finish_remote(player_index, restore_only)
 
 end
 
----Gate remote used: set the new exit (snapping to a container) and return the player.
+---Gate remote used (on_player_used_capsule): set the new exit (snapping to a container) and return the player.
 function model.used_remote(event)
 
-    local surface = game.get_surface(event.surface_index)
-    local position = event.target_position
-    if not surface or not position then return end
+    if event.item.name ~= "ei-gate-remote" then return end
 
-    local player_index, data = find_remote_user(event)
-    if not player_index then return end
+    local player_index = event.player_index
+    local remotes = storage.ei.gate and storage.ei.gate.remote
+    local data = remotes and remotes[player_index]
+    if not data then return end
+
+    local surface = data.player.surface
+    local position = event.position
 
     local gate_data = storage.ei.gate.gate[data.gate_unit]
     if gate_data and util.is_valid(gate_data.gate) and not model.is_allowed_exit(gate_data.gate.surface, surface) then
@@ -1388,6 +1441,7 @@ function model.used_remote(event)
                 y = position.y
             }
         end
+        model.update_viewers(gate_data.gate)
     end
 
     model.finish_remote(player_index)

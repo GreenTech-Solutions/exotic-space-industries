@@ -1,0 +1,3 @@
+Fixed that the orbital combinator changed a logistic group named like its platform
+Fixed that the orbital combinator showed disabled request sections and ignored section multipliers
+Fixed that the orbital combinator showed requests for higher quality items as normal ones

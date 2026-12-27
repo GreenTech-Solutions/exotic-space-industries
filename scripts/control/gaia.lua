@@ -61,7 +61,7 @@ function model.create_drop(entity)
 
     entity.surface.spill_item_stack{
         position = entity.position,
-        stack = {name = entity.name, count = 1},
+        stack = {name = entity.name, count = 1, quality = entity.quality.name},
         enable_looted = true,
         force = entity.force,
         allow_belts = false,
@@ -386,8 +386,11 @@ local GAIA_BOULDERS = {
 }
 model.GAIA_BOULDERS = GAIA_BOULDERS
 
----Future chunks of an existing Gaia surface generate ei-conduit-gaia instead of ruin attractors
----and the Gaia boulders (3.2.0).
+-- The only neodymium deposit since 1.1.0. A Gaia surface created before that does not know it.
+local CORE_PATCH = "ei-core-patch"
+
+---Future chunks of an existing Gaia surface generate ei-conduit-gaia instead of ruin attractors,
+---the Gaia boulders (3.2.0) and the neodymium core deposits (1.1.0).
 ---@param surface LuaSurface
 local function update_map_gen_settings(surface)
     local settings = surface.map_gen_settings
@@ -409,6 +412,15 @@ local function update_map_gen_settings(surface)
             entity_settings[boulder] = {frequency = 1, size = 1, richness = 1}
             changed = true
         end
+    end
+
+    local planet = prototypes.space_location["Gaia"]
+    local planet_settings = planet and planet.map_gen_settings
+    local control = planet_settings and planet_settings.autoplace_controls and planet_settings.autoplace_controls[CORE_PATCH]
+    if control and settings.autoplace_controls and not settings.autoplace_controls[CORE_PATCH] and not entity_settings[CORE_PATCH] then
+        settings.autoplace_controls[CORE_PATCH] = control
+        entity_settings[CORE_PATCH] = planet_settings.autoplace_settings.entity.settings[CORE_PATCH] or {}
+        changed = true
     end
 
     if changed then

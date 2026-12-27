@@ -118,6 +118,42 @@ local function spawn_tiles(preset, surface, pos)
     surface.set_tiles(new_tiles)
 end
 
+---Returns whether a force has an entity where the preset tiles would be placed. Forces whose players all left count too,
+---and so do neutral things that can hold items: a corpse, an item on the ground and a chest or a wreck.
+---@param preset table
+---@param surface LuaSurface
+---@param pos MapPosition
+local function has_player_entities(preset, surface, pos)
+    if not preset.tiles or #preset.tiles == 0 then
+        return false
+    end
+
+    local left_top = {x = math.huge, y = math.huge}
+    local right_bottom = {x = -math.huge, y = -math.huge}
+    for _, tile in ipairs(preset.tiles) do
+        left_top.x = math.min(left_top.x, pos.x + tile.position.x - 1)
+        left_top.y = math.min(left_top.y, pos.y + tile.position.y - 1)
+        right_bottom.x = math.max(right_bottom.x, pos.x + tile.position.x + 1)
+        right_bottom.y = math.max(right_bottom.y, pos.y + tile.position.y + 1)
+    end
+
+    if surface.count_entities_filtered{area = {left_top, right_bottom}, type = {"character-corpse", "item-entity", "container"}, limit = 1} > 0 then
+        return true
+    end
+
+    for _, force in pairs(game.forces) do
+        if force.name ~= "enemy" and force.name ~= "neutral" and surface.count_entities_filtered{
+            area = {left_top, right_bottom},
+            force = force,
+            limit = 1,
+        } > 0 then
+            return true
+        end
+    end
+
+    return false
+end
+
 ---Removes trees/rocks/resources/cliffs standing where preset entities will be placed.
 local function prepare_entities(preset, surface, pos)
     for _, entity_data in ipairs(preset.structure) do
@@ -186,6 +222,7 @@ local function spawn_entities(preset, surface, pos)
                 position = position,
                 force = force,
                 raise_built = true,
+                preserve_ghosts_and_corpses = true,
             })
             if spawned and spawned.valid then
                 -- all recorded presets use destructible = true; keep the flag explicit
@@ -197,7 +234,7 @@ local function spawn_entities(preset, surface, pos)
         ::continue::
     end
 
-    surface.create_entity({name = "ei-artifact-flag", position = pos, force = force})
+    surface.create_entity({name = "ei-artifact-flag", position = pos, force = force, preserve_ghosts_and_corpses = true})
 end
 
 ---Picks a random preset name of the given rarity (respecting mod requirements, Gaia-only presets
@@ -300,15 +337,17 @@ function model.update()
             table.remove(queue, i)
 
             if entry.tiles then
-                spawn_tiles(preset, entry.surface, entry.pos)
-                -- entities are spawned one tick later, after the tiles exist
-                table.insert(follow_ups, {
-                    tick = tick + 1,
-                    preset = entry.preset,
-                    pos = entry.pos,
-                    surface = entry.surface,
-                    tiles = false,
-                })
+                if not has_player_entities(preset, entry.surface, entry.pos) then
+                    spawn_tiles(preset, entry.surface, entry.pos)
+                    -- entities are spawned one tick later, after the tiles exist
+                    table.insert(follow_ups, {
+                        tick = tick + 1,
+                        preset = entry.preset,
+                        pos = entry.pos,
+                        surface = entry.surface,
+                        tiles = false,
+                    })
+                end
             else
                 spawn_entities(preset, entry.surface, entry.pos)
                 if preset.rarity == "legendary" then

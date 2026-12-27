@@ -1,0 +1,9 @@
+Fixed that a gate could duplicate items when it ran out of energy during a transfer
+Fixed that a gate refilled begun magazines and repair packs in a full exit chest for free
+Fixed that a gate was lost when mined with a full inventory
+Fixed that a mined gate always came back at normal quality
+Fixed that a gate could not be switched off with less than 1 GJ of energy
+Fixed that the gate window did not show changes made by other players
+Fixed that a gate remote could change the gate of another player
+Fixed that gates, the alien terminal and the alien tech tree ignored samples, packs and data of higher quality
+Fixed that a gate was destroyed after 10 damage

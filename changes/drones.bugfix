@@ -1,0 +1,6 @@
+Fixed a crash when the first drone target was removed before the second was selected
+Fixed that drones delivered empty blueprints and armor without its equipment
+Fixed that drones delivered full magazines instead of begun ones
+Fixed that drones reset the spoilage of the items they carried
+Fixed that a guard drone used up repair packs when nothing was damaged
+Fixed that the drone port ignored drones of higher quality

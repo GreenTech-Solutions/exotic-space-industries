@@ -133,7 +133,7 @@ data:extend({
             scale = 0.39
         },
         inventory_type = "with_filters_and_bar",
-        health = 3000,
+        max_health = 3000,
         minable = {mining_time = 1, --[[result = "ei-gate"]]},
         flags = {"not-blueprintable", "not-on-map", "not-flammable", "not-repairable", "not-upgradable", "hide-alt-info", "not-deconstructable"},
         hidden = true,
