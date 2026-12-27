@@ -70,11 +70,11 @@ function model.update_matter_machine(entity)
         return
     end
 
-    -- get stabilizers in range
-    local stabilizers = model.find_in_range("stabilizer", entity.surface, entity.position, ei_data.matter_stabilizer.matter_range)
-
-    if #stabilizers > 0 then
-        return
+    -- each stabilizer protects as far as the range it shows
+    for name, range in pairs(model.stabilizers) do
+        if entity.surface.count_entities_filtered{name = name, position = entity.position, radius = range, limit = 1} > 0 then
+            return
+        end
     end
 
     -- blow machine up if crafting progress is over 50 %

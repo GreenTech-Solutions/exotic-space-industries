@@ -108,6 +108,28 @@ end
 --CONVERSION
 ------------------------------------------------------------------------------------------------------
 
+---Number of items of one name, of every quality (a plain name only counts normal quality).
+---@param inventory LuaInventory
+---@param name string
+local function count_items(inventory, name)
+    local count = 0
+    for _, number in pairs(inventory.get_item_quality_counts(name)) do count = count + number end
+    return count
+end
+
+---Removes up to `count` items of one name, of any quality. Returns the removed number.
+---@param inventory LuaInventory
+---@param name string
+---@param count integer
+local function remove_items(inventory, name, count)
+    local removed = 0
+    for quality, number in pairs(inventory.get_item_quality_counts(name)) do
+        if removed >= count then break end
+        removed = removed + inventory.remove({name = name, quality = quality, count = math.min(number, count - removed)})
+    end
+    return removed
+end
+
 ---Converts the packs and the data of one terminal into knowledge. Returns the added points.
 ---Data is only taken in whole points (the rest stays in the terminal).
 ---@param entity LuaEntity
@@ -119,16 +141,16 @@ function model.convert(entity)
     if not inventory then return 0 end
 
     local points = 0
-    local packs = inventory.get_item_count(PACK)
+    local packs = count_items(inventory, PACK)
     if packs > 0 then
-        packs = inventory.remove({name = PACK, count = packs})
+        packs = remove_items(inventory, PACK, packs)
         points = points + packs * ei_balance.alien_points_per_resonance_pack
     end
 
     local per_point = ei_balance.resonance_data_per_alien_point
-    local data_points = math.floor(inventory.get_item_count(DATA) / per_point)
+    local data_points = math.floor(count_items(inventory, DATA) / per_point)
     if data_points > 0 then
-        local removed = inventory.remove({name = DATA, count = data_points * per_point})
+        local removed = remove_items(inventory, DATA, data_points * per_point)
         points = points + math.floor(removed / per_point)
     end
 

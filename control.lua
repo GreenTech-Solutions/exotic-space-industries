@@ -275,6 +275,27 @@ script.on_configuration_changed(function(event)
         migrated_storage.adopt(old)
     end
 
+    -- not under razi_ages: 1.1.0 to 1.1.12 set that flag and left these technologies out
+    if storage.ei and not storage.ei.razi_vanilla_techs then
+        storage.ei.razi_vanilla_techs = true
+        for _, force in pairs(game.forces) do
+            -- The original turned these vanilla technologies off, so nobody could research them. A force that has
+            -- researched what they lead to gets them (the last ones first), otherwise it loses recipes it had, such as the pipe and the boiler.
+            for _, name in ipairs({"utility-science-pack", "production-science-pack", "chemical-science-pack",
+                "military-science-pack", "logistic-science-pack", "automation-science-pack", "steam-power"}) do
+                local technology = force.technologies[name]
+                if technology and not technology.researched then
+                    for _, successor in pairs(technology.successors) do
+                        if successor.researched then
+                            technology.researched = true
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+
     if storage.ei and not storage.ei.razi_ages then
         storage.ei.razi_ages = true
         if storage.ei.tech_scale_whitelist then
@@ -306,6 +327,8 @@ script.on_configuration_changed(function(event)
 
     -- a Nauvis generated before this mod was added gets the deep veins in its new chunks (runs on every change)
     ei_nauvis_veins.add_missing()
+
+    ei_beacon_overload.on_configuration_changed()
 
     local own_changes = event.mod_changes and event.mod_changes["exotic-space-industries-razi"]
     if own_changes then
@@ -592,11 +615,13 @@ script.on_event(defines.events.on_chunk_generated, function(event)
 end)
 
 script.on_event(defines.events.on_script_trigger_effect, function(event)
-    if event.effect_id == "ei-gate-remote" then
-        ei_gate.used_remote(event)
-    elseif event.effect_id == "ei-storm-emp" then
+    if event.effect_id == "ei-storm-emp" then
         ei_storm_emp.on_strike(event)
     end
+end)
+
+script.on_event(defines.events.on_player_used_capsule, function(event)
+    ei_gate.used_remote(event)
 end)
 
 -- respawned characters start empty (no free pistol + ammo from freeplay)
@@ -757,6 +782,7 @@ end)
 
 script.on_event(defines.events.on_entity_settings_pasted, function(event)
     ei_radio_station.on_entity_settings_pasted(event)
+    ei_fueler.on_entity_settings_pasted(event)
 end)
 
 script.on_event(defines.events.on_gui_selection_state_changed, function(event)

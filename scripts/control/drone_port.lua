@@ -29,6 +29,7 @@
 --====================================================================================================
 
 local ei_balance = require("lib/balance")
+local util = require("scripts/control/util")
 
 local B = ei_balance.drones
 local model = {}
@@ -107,7 +108,23 @@ end
 local function cargo_count(task)
     local count = 0
     for _, stack in pairs(task.cargo) do count = count + stack.count end
+    for i = 1, task.hold and #task.hold or 0 do
+        if task.hold[i].valid_for_read then count = count + task.hold[i].count end
+    end
     return count
+end
+
+---Takes up to `limit` items of a stack on board as they are (freshness, begun magazines, equipment, blueprints).
+---Returns the number of taken items.
+---@param task table
+---@param stack LuaItemStack
+---@param limit integer
+local function take_stack(task, stack, limit)
+    task.hold = task.hold or game.create_inventory(B.capacity)
+    local slot = task.hold.find_empty_stack()
+    if not slot or limit < 1 then return 0 end
+    slot.transfer_stack(stack, math.min(stack.count, limit))
+    return slot.valid_for_read and slot.count or 0
 end
 
 ---Adds items to the cargo of a task (merged by name + quality).
@@ -132,7 +149,17 @@ local function unload_into(task, target)
         stack.count = stack.count - inserted
         if stack.count <= 0 then table.remove(task.cargo, i) end
     end
-    return #task.cargo == 0
+    for i = 1, task.hold and #task.hold or 0 do
+        local stack = task.hold[i]
+        if stack.valid_for_read then
+            if stack.is_ammo or stack.is_tool then
+                util.move_stack(stack, target.get_inventory(defines.inventory.chest))
+            else
+                stack.count = stack.count - target.insert(stack)
+            end
+        end
+    end
+    return cargo_count(task) == 0
 end
 
 ---Spills the cargo (and optionally the drone itself) on the ground.
@@ -142,8 +169,16 @@ local function spill_cargo(task, surface, position, with_drone)
             enable_looted = true, allow_belts = false}
     end
     task.cargo = {}
+    for i = 1, task.hold and #task.hold or 0 do
+        local stack = task.hold[i]
+        if stack.valid_for_read then
+            surface.spill_item_stack{position = position, stack = stack, enable_looted = true, allow_belts = false}
+            stack.clear()
+        end
+    end
     if with_drone then
-        surface.spill_item_stack{position = position, stack = {name = model.DRONE, count = 1}, enable_looted = true, allow_belts = false}
+        surface.spill_item_stack{position = position, stack = {name = model.DRONE, count = 1, quality = task.drone_quality},
+            enable_looted = true, allow_belts = false}
     end
 end
 
@@ -175,6 +210,14 @@ local function draw(task, surface)
     task.render.shadow.target = task.pos
     task.render.drone.animation_offset = task.dir or 0
     task.render.shadow.animation_offset = task.dir or 0
+end
+
+---Forgets a task: its picture and its hold go too.
+---@param task table
+local function drop_task(task)
+    destroy_render(task)
+    if task.hold then task.hold.destroy() end
+    data().tasks[task.id] = nil
 end
 
 --PORTS
@@ -228,8 +271,7 @@ function model.unregister_port(unit)
         if task then
             local surface = game.get_surface(task.surface)
             if surface then spill_cargo(task, surface, task.pos, true) end
-            destroy_render(task)
-            d.tasks[task_id] = nil
+            drop_task(task)
         end
     end
     if port.energy and port.energy.valid then port.energy.destroy() end
@@ -265,13 +307,16 @@ function model.create_task(port_unit, params)
     local port = get_port(port_unit)
     if not port then return nil, "drone-no-port" end
     local inventory = port.entity.get_inventory(defines.inventory.chest)
-    if inventory.get_item_count(model.DRONE) < 1 then return nil, "drone-no-drone" end
-    inventory.remove({name = model.DRONE, count = 1})
+    -- a plain name only finds drones of normal quality
+    local drone_quality = next(inventory.get_item_quality_counts(model.DRONE))
+    if not drone_quality then return nil, "drone-no-drone" end
+    inventory.remove({name = model.DRONE, count = 1, quality = drone_quality})
 
     local d = data()
     local task = {
         id = d.next_id,
         port = port_unit,
+        drone_quality = drone_quality,
         type = params.type,
         surface = port.entity.surface.index,
         pos = copy_position(port.entity.position),
@@ -297,19 +342,17 @@ end
 
 ---Ends a task at its port: cargo and drone go into the port (the rest is spilled next to it).
 local function finish(task, port)
-    local d = data()
     if port then
         local entity = port.entity
         unload_into(task, entity)
-        if entity.insert({name = model.DRONE, count = 1}) < 1 then
+        if entity.insert({name = model.DRONE, count = 1, quality = task.drone_quality}) < 1 then
             spill_cargo(task, entity.surface, entity.position, true)
         else
             spill_cargo(task, entity.surface, entity.position, false)
         end
         port.tasks[task.id] = nil
     end
-    destroy_render(task)
-    d.tasks[task.id] = nil
+    drop_task(task)
 end
 
 ---Recalls a drone: it flies back to the port and ends its task there.
@@ -319,8 +362,9 @@ function model.recall(task_id)
     if not task then return end
     local port = get_port(task.port)
     if not port then
-        data().tasks[task_id] = nil
-        destroy_render(task)
+        local surface = game.get_surface(task.surface)
+        if surface then spill_cargo(task, surface, task.pos, true) end
+        drop_task(task)
         return
     end
     task.recalled = true
@@ -362,12 +406,8 @@ function steps.salvage(task, port)
     -- alien knowledge for broken artifacts on Gaia (same as manual salvaging)
     ei_alien_system.on_artifact_salvaged(target, port.entity.force)
 
-    local buffer = game.create_inventory(64)
-    target.mine{inventory = buffer, raise_destroyed = true, ignore_minable = false}
-    for _, stack in pairs(buffer.get_contents()) do
-        add_cargo(task, stack.name, stack.quality, stack.count)
-    end
-    buffer.destroy()
+    task.hold = game.create_inventory(64)
+    target.mine{inventory = task.hold, raise_destroyed = true, ignore_minable = false}
     task.status = "drone-status-returning"
     go_home(task, port)
 end
@@ -468,11 +508,10 @@ end
 ---Takes up to `limit` items of one name (any quality) out of a container inventory into the cargo.
 local function take_items(task, inventory, name, limit)
     local taken = 0
-    for _, content in pairs(inventory.get_contents()) do
-        if content.name == name and taken < limit then
-            local removed = inventory.remove({name = name, quality = content.quality, count = math.min(content.count, limit - taken)})
-            add_cargo(task, name, content.quality, removed)
-            taken = taken + removed
+    for i = 1, #inventory do
+        local stack = inventory[i]
+        if stack.valid_for_read and stack.name == name then
+            taken = taken + take_stack(task, stack, limit - taken)
         end
     end
     return taken
@@ -538,29 +577,27 @@ function model.pick_repair_target(task, surface, force)
     return best
 end
 
----Loads repair durability from the repair packs of the port (exact durability, no duplication).
+---Takes repair packs of the port on board; the unused ones come back with the drone.
 local function load_repair_packs(task, port)
     local inventory = port.entity.get_inventory(defines.inventory.chest)
-    local wanted = 0
     local loaded = 0
 
     for i = 1, #inventory do
         local stack = inventory[i]
         if stack.valid_for_read and stack.type == "repair-tool" then
-            local max_durability = stack.prototype.get_durability(stack.quality)
-            if wanted == 0 then wanted = max_durability * B.repair_packs_per_trip end
-            local available = (stack.count - 1) * max_durability + stack.durability
-            local amount = math.min(available, wanted - loaded)
-            if amount > 0 then
-                task.repair.speed = stack.prototype.speed or 1
-                stack.drain_durability(amount)
-                loaded = loaded + amount
-            end
-            if loaded >= wanted then break end
+            loaded = loaded + take_stack(task, stack, B.repair_packs_per_trip - loaded)
         end
     end
-    task.repair.durability = task.repair.durability + loaded
     return loaded > 0
+end
+
+---Repair packs on board: the stack in use, or nil.
+---@param task table
+local function repair_stack(task)
+    for i = 1, task.hold and #task.hold or 0 do
+        if task.hold[i].valid_for_read then return task.hold[i] end
+    end
+    return nil
 end
 
 local function zone_center(zone)
@@ -573,7 +610,7 @@ function steps.guard(task, port)
 
     if task.state == "start" or task.state == "reloading" then
         -- the drone is at the port: load repair packs, then fly to the zone
-        if task.repair.durability <= 0 and not load_repair_packs(task, port) then
+        if task.repair.durability <= 0 and not repair_stack(task) and not load_repair_packs(task, port) then
             return wait(task, "drone-status-no-repair-packs")
         end
         if not pay_trip(port) then return wait(task, "drone-status-no-power") end
@@ -581,7 +618,9 @@ function steps.guard(task, port)
         return fly(task, zone_center(task.zone), "guarding")
     end
 
-    if task.repair.durability <= 0 then
+    -- task.repair.durability: loaded by a drone that took off before the packs themselves were carried
+    local pack = task.repair.durability <= 0 and repair_stack(task)
+    if task.repair.durability <= 0 and not pack then
         task.status = "drone-status-reloading"
         return fly(task, port.entity.position, "reloading")
     end
@@ -601,10 +640,16 @@ function steps.guard(task, port)
     end
 
     -- repairing
-    local heal = B.repair_health_per_second * task.repair.speed * B.logic_interval / 60
-    heal = math.min(heal, target.max_health - target.health, task.repair.durability)
+    local speed = pack and pack.prototype.speed or task.repair.speed
+    local heal = B.repair_health_per_second * speed * B.logic_interval / 60
+    local durability = pack and (pack.count - 1) * pack.prototype.get_durability(pack.quality) + pack.durability or task.repair.durability
+    heal = math.min(heal, target.max_health - target.health, durability)
     target.health = target.health + heal
-    task.repair.durability = task.repair.durability - heal
+    if pack then
+        pack.drain_durability(heal)
+    else
+        task.repair.durability = task.repair.durability - heal
+    end
     task.state = "repairing"
     task.status = "drone-status-repairing"
 end
@@ -638,8 +683,9 @@ function model.update(tick)
         local port = get_port(task.port)
         local surface = game.get_surface(task.surface)
         if not (port and surface) then
-            destroy_render(task)
-            d.tasks[id] = nil
+            -- the port is gone without an event
+            if surface then spill_cargo(task, surface, task.pos, true) end
+            drop_task(task)
         elseif task.state == "flying" then
             if move(task) then
                 task.state = task.after
@@ -751,6 +797,14 @@ function model.on_player_selected_area(event, alt)
     if surface.index ~= port.entity.surface.index or not in_range(port.entity, center) then
         player.print({"exotic-industries.drone-out-of-range", B.range})
         return
+    end
+
+    -- the first target can disappear before the second one is picked
+    local first = pending.resource or pending.source
+    if first and not first.valid then
+        pending.resource, pending.source = nil, nil
+        player.print({"exotic-industries.drone-no-target"})
+        return player.print({"exotic-industries.drone-select-" .. pending.type})
     end
 
     local force = port.entity.force
@@ -879,7 +933,8 @@ function model.refresh_gui(player)
     local content = root.content
 
     local energy = port.energy and port.energy.valid and port.energy.energy or 0
-    local drones = port.entity.get_inventory(defines.inventory.chest).get_item_count(model.DRONE)
+    local drones = 0
+    for _, count in pairs(port.entity.get_inventory(defines.inventory.chest).get_item_quality_counts(model.DRONE)) do drones = drones + count end
     content.status.caption = {"exotic-industries.drone-gui-status", drones, table_size(port.tasks),
         math.floor(energy / 1000000 * 10) / 10}
 

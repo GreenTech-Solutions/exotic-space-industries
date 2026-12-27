@@ -53,6 +53,7 @@ function ei_global.init()
     storage.ei.gate_calibration_migrated = true
     storage.ei.alien_console_migrated = true
     storage.ei.razi_ages = true
+    storage.ei.razi_vanilla_techs = true
 end
 
 ---Fills in every missing storage field. Safe to call any number of times.

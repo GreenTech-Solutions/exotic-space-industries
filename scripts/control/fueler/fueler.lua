@@ -75,7 +75,7 @@ function model.transfer_valid(source, transfer)
         return true -- destroyed by damage/script
     end
 
-    if not target_inv.can_insert({name = source.name, count = 1}) then
+    if not target_inv.can_insert({name = source.name, count = 1, quality = source.quality}) then
         return false
     end
 
@@ -319,6 +319,16 @@ function model.on_entity_cloned(source, destination)
     end
     check_global()
     model.register_fueler(destination, source.valid and storage.ei.fueler[source.unit_number] or nil)
+end
+
+---@param event EventData.on_entity_settings_pasted
+function model.on_entity_settings_pasted(event)
+    local source, destination = event.source, event.destination
+    if source.name ~= "ei-fueler" or destination.name ~= "ei-fueler" then
+        return
+    end
+    check_global()
+    model.register_fueler(destination, storage.ei.fueler[source.unit_number])
 end
 
 function model.on_destroyed_entity(entity, transfer)

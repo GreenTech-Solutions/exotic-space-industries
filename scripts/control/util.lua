@@ -120,4 +120,46 @@ function util.force_print(entity, message)
     end
 end
 
+---Tells whether one item of the stack is partly used: a magazine with fewer shots or a worn tool.
+---@param stack LuaItemStack
+---@return boolean
+function util.is_partly_used(stack)
+    if stack.is_ammo then return stack.ammo < stack.prototype.magazine_size end
+    if stack.is_tool then return stack.durability < stack.prototype.get_durability(stack.quality) end
+    return false
+end
+
+---Moves up to `limit` items of a stack into an inventory, the rest stays in the stack.
+---Made for ammo and tools: insert() and a new count refill a begun one, transfer_stack keeps what is left in it.
+---@param stack LuaItemStack
+---@param inventory LuaInventory
+---@param limit integer|nil the whole stack by default
+---@return integer moved number of items that left the stack
+function util.move_stack(stack, inventory, limit)
+    local offered = stack.count
+    limit = math.min(limit or offered, offered)
+    local name, quality = stack.name, stack.quality.name
+    local last = inventory.supports_bar() and inventory.get_bar() - 1 or #inventory
+    -- without this a gate with a full exit goes over every slot of it again and again
+    if inventory.get_insertable_count{name = name, quality = quality} == 0 then return 0 end
+
+    local function moved()
+        return offered - (stack.valid_for_read and stack.count or 0)
+    end
+
+    -- top up the stacks of the same item, then take an empty slot
+    for i = 1, last do
+        if moved() >= limit then return moved() end
+        local slot = inventory[i] --[[@as LuaItemStack]]
+        if slot.valid_for_read and slot.name == name and slot.quality.name == quality then
+            slot.transfer_stack(stack, limit - moved())
+        end
+    end
+    if moved() < limit then
+        local slot, index = inventory.find_empty_stack{name = name, quality = quality}
+        if slot and index <= last then slot.transfer_stack(stack, limit - moved()) end
+    end
+    return moved()
+end
+
 return util

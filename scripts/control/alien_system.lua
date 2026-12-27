@@ -360,6 +360,24 @@ end
 --PAYMENT
 ------------------------------------------------------------------------------------------------------
 
+---Number of items of one name, of every quality (a plain name only counts normal quality).
+---@param player LuaPlayer
+---@param name string
+local function count_items(player, name)
+    return player.get_item_count({name = name})
+end
+
+---Removes `count` items of one name, the lowest quality first.
+---@param player LuaPlayer
+---@param name string
+---@param count integer
+local function remove_items(player, name, count)
+    for quality in pairs(prototypes.quality) do
+        if count <= 0 then break end
+        count = count - player.remove_item({name = name, quality = quality, count = count})
+    end
+end
+
 ---Computes how the cost of a node would be paid by a player (priority: points -> packs -> data).
 ---@param player LuaPlayer
 ---@param node table node or button tags ({cost, items})
@@ -375,7 +393,7 @@ function model.payment_plan(player, node)
         reserved[item.name] = (reserved[item.name] or 0) + item.count
     end
     for name, count in pairs(reserved) do
-        if player.get_item_count(name) < count then
+        if count_items(player, name) < count then
             return nil, "not-enough-alien-items"
         end
     end
@@ -387,7 +405,7 @@ function model.payment_plan(player, node)
     -- 2) alien resonance packs (the surplus of the last pack is refunded as points)
     if need > 0 then
         local pack_value = ei_balance.alien_points_per_resonance_pack
-        local available = math.max(0, player.get_item_count(PACK) - (reserved[PACK] or 0))
+        local available = math.max(0, count_items(player, PACK) - (reserved[PACK] or 0))
         plan.packs = math.min(available, math.ceil(need / pack_value))
         local paid = plan.packs * pack_value
         plan.change = math.max(0, paid - need)
@@ -396,7 +414,7 @@ function model.payment_plan(player, node)
 
     -- 3) resonance data
     if need > 0 then
-        local available = math.max(0, player.get_item_count(DATA) - (reserved[DATA] or 0))
+        local available = math.max(0, count_items(player, DATA) - (reserved[DATA] or 0))
         local required = math.ceil(need * ei_balance.resonance_data_per_alien_point)
         if available < required then
             return nil, "not-enough-alien"
@@ -420,10 +438,10 @@ end
 local function pay(player, tags, plan)
     local data = model.get_force_data(player.force)
     data.alien = data.alien - plan.points + plan.change
-    if plan.packs > 0 then player.remove_item({name = PACK, count = plan.packs}) end
-    if plan.data > 0 then player.remove_item({name = DATA, count = plan.data}) end
+    remove_items(player, PACK, plan.packs)
+    remove_items(player, DATA, plan.data)
     for _, item in ipairs(tags.items or {}) do
-        player.remove_item({name = item.name, count = item.count})
+        remove_items(player, item.name, item.count)
     end
 end
 
@@ -555,7 +573,7 @@ function model.make_tiers(player_index, element)
     model.sync_researched(force)
     element.add{type = "label", caption = {"exotic-industries-informatron.alien-balance", data.alien}, style = "heading_2_label"}
     element.add{type = "label", caption = {"exotic-industries-informatron.alien-balance-items",
-        player.get_item_count(PACK), player.get_item_count(DATA)}}
+        count_items(player, PACK), count_items(player, DATA)}}
     -- 3.2.0: nodes are bought at an alien terminal
     local near = ei_alien_console.find_near(player) ~= nil
     element.add{type = "label", caption = {"exotic-industries-informatron.alien-console-" .. (near and "near" or "far"),

@@ -3,7 +3,7 @@
 --====================================================================================================
 -- A constant combinator on a planet surface that mirrors the logistic requests of all space
 -- platforms of its force that are currently orbiting that planet. Every platform gets its own
--- logistic section, named after the platform (section group).
+-- logistic section with a private group name.
 -- Updated round-robin, one combinator per call; each call performs at most one structural change
 -- (add/remove a section) so the work is spread over several updates.
 --
@@ -35,6 +35,8 @@ local COMBINATOR = "ei-orbital-combinator"
 local PORT = "ei-orbital-combinator-computing-port"
 local COMPUTING_POWER = "ei-computing-power"
 local TICKS_PER_MINUTE = 60 * 60
+-- Groups with the same name are shared by the whole force: the prefix keeps ours apart from the groups of the player.
+local SECTION_PREFIX = "[ei-orbital-combinator] "
 
 function model.entity_check(entity)
   if entity == nil then return false end
@@ -186,17 +188,22 @@ local function get_logistic_content(entity)
 
   local lst = {}
   for _,logistic_point in pairs(entity.get_logistic_point()) do
-    for _,logistic_section in pairs(logistic_point.sections) do
-      for i = 1,logistic_section.filters_count do
-        local slot = logistic_section.get_slot(i)
-        if slot['value'] and slot['min'] and slot['min'] > 0 then
-          table.insert(lst,{min=slot['min'],max=slot['max'],name=slot['value']['name']})
-        end
+    -- what the game asks for: without the sections that are switched off, with the multipliers of the others
+    for _,filter in pairs(logistic_point.filters or {}) do
+      if filter.name and filter.count > 0 then
+        table.insert(lst,{min=filter.count,max=filter.max_count,name=filter.name,quality=filter.quality or "normal"})
       end
     end
   end
 
   return lst
+end
+
+---The same item of another quality is another signal.
+---@param value SignalFilter
+---@return string
+local function signal_key(value)
+  return value.name .. "/" .. (value.quality or "normal")
 end
 
 local function set_slot(section,index,filter)
@@ -208,15 +215,15 @@ local function set_slot(section,index,filter)
   for i = 1,section.filters_count do
     slot = section.get_slot(i)
     if slot and slot.value then
-      exists[slot.value.name] = true
+      exists[signal_key(slot.value)] = true
     end
   end
 
   -- the same item is requested twice: add the minimums up (capped by the maximum)
-  if exists[filter.value] then
+  if exists[signal_key(filter.value)] then
     for i = 1,section.filters_count do
       slot = section.get_slot(i)
-      if slot and slot.value and slot.value.name == filter.value then
+      if slot and slot.value and signal_key(slot.value) == signal_key(filter.value) then
         section.clear_slot(i)
         if slot.min ~= nil and filter.min ~= nil then
           filter.min = filter.min + slot.min
@@ -234,6 +241,15 @@ local function set_slot(section,index,filter)
   section.set_slot(index,filter)
 end
 
+---@param control LuaConstantCombinatorControlBehavior
+---@param name string
+local function has_section(control, name)
+  for i = 1,control.sections_count do
+    if control.get_section(i).group == name then return true end
+  end
+  return false
+end
+
 ---Synchronises the combinator sections with the requests (at most one structural change per call).
 ---@param entity LuaEntity
 ---@param requests table<string, table[]> platform name -> requests
@@ -245,8 +261,12 @@ local function set_combinator(entity,requests)
   for i = 1,control.sections_count do
     local section = control.get_section(i)
     if not requests[section.group] then
-      control.remove_section(i)
-      return
+      local own = SECTION_PREFIX .. section.group
+      if not requests[own] or has_section(control, own) then
+        control.remove_section(i)
+        return
+      end
+      section.group = own -- a section of an older version: renamed in place, the signals stay
     end
   end
 
@@ -275,7 +295,7 @@ local function set_combinator(entity,requests)
 
         local index = 1
         for _,data in pairs(request) do
-          set_slot(section,index,{value=data["name"],min=data["min"],max=data["max"]})
+          set_slot(section,index,{value={type="item",name=data["name"],quality=data["quality"],comparator="="},min=data["min"],max=data["max"]})
           index = index + 1
         end
 
@@ -295,7 +315,7 @@ local function collect_requests(entity)
     if platform and platform.valid then
       if platform.space_location and platform.space_location.name == entity.surface.name then
         local content = get_logistic_content(platform.hub)
-        requests[platform.name] = content
+        requests[SECTION_PREFIX .. platform.name] = content
         has_requests = has_requests or #content > 0
       end
     end
