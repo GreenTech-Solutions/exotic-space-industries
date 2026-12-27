@@ -27,6 +27,7 @@ ei_loaders_lib = require("lib/ei_loaders_lib")
 
 local ei_util = require("scripts/control/util")
 local ei_plain_containers = require("scripts/control/plain_containers")
+local ei_nauvis_veins = require("scripts/control/nauvis_veins")
 local ei_global = require("scripts/control/global")
 local ei_register = require("scripts/control/register_util")
 local ei_powered_beacon = require("scripts/control/powered_beacon")
@@ -302,6 +303,9 @@ script.on_configuration_changed(function(event)
 
     -- plain containers were buffer chests: placed ones become ordinary or green containers (runs on every change, the JSON migration does not need a version bump)
     ei_plain_containers.migrate()
+
+    -- a Nauvis generated before this mod was added gets the deep veins in its new chunks (runs on every change)
+    ei_nauvis_veins.add_missing()
 
     local own_changes = event.mod_changes and event.mod_changes["exotic-space-industries-razi"]
     if own_changes then
