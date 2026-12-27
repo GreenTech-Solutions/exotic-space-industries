@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.13
+Date: 2026-12-27
+  Info:
+    - Deep gold veins appear in newly explored chunks of existing saves
+    - Deep lead veins appear in new chunks too, except with Razi Protocol and BZ Lead
+---------------------------------------------------------------------------------------------------
 Version: 1.1.12
 Date: 2026-12-25
   Bugfixes:
